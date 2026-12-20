@@ -13,6 +13,11 @@ addLayer("Po", {upgrades: { 11: {
         description: "Multiply fragment gain by 1.75",
         cost: new Decimal(3),
     },
+    14: {
+        title: "Fragment Synergy I",
+        description: "Multiply fragment gain by log10(Fragments + 1)^(0.5)",
+        cost: new Decimal(5),
+    }
 },
     name: "Points", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "Po", // This appears on the layer's node. Default is the id with the first letter capitalized
