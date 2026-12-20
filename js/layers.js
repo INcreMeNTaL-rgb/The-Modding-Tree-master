@@ -19,9 +19,35 @@ addLayer("Po", {upgrades: { 11: {
         cost: new Decimal(5),
     },
     15: {
-        title: "Fragment Synergy I",
+        title: "Point-Fragment Synergy I",
         description: "Multiply fragement gain by points + 1",
         cost: new Decimal(10),
+    },
+    21: {
+        title: "Point Boost I",
+        description: "Multiply point gain by 50%",
+        cost: new Decimal(15),
+    },
+    22: {
+        title: "Point Boost II",
+        description: "Multiply point gain by 100%",
+        cost: new Decimal(25),
+    },
+    23: {
+        title: "Fragment Synergy II",
+        description: "Weakly multiply fragment gain by itself",
+        cost: new Decimal(50),
+    },
+    24: {
+        title: "Fragment Synergy II",
+        description: "Weakly multiply fragment gain by points + 1",
+        cost: new Decimal(100),
+    }
+    },
+    25: {
+        title: "Milestone Unlock",
+        description: "Unlocks milestones",
+        cost: new Decimal(150),
     }
 },
     name: "Points", // This is optional, only used in a few places, If absent it just uses the layer id.
@@ -40,6 +66,8 @@ addLayer("Po", {upgrades: { 11: {
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+    	if (hasUpgrade('Po', 21)) mult = mult.times(1.5)
+        if (hasUpgrade('Po', 22)) mult = mult.times(2)
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
