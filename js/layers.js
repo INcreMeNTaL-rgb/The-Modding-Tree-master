@@ -15,8 +15,13 @@ addLayer("Po", {upgrades: { 11: {
     },
     14: {
         title: "Fragment Synergy I",
-        description: "Multiply fragment gain by log10(Fragments + 1)^(0.5)",
+        description: "Multiply fragement gain by itself",
         cost: new Decimal(5),
+    },
+    15: {
+        title: "Fragment Synergy I",
+        description: "Multiply fragement gain by points + 1",
+        cost: new Decimal(10),
     }
 },
     name: "Points", // This is optional, only used in a few places, If absent it just uses the layer id.
