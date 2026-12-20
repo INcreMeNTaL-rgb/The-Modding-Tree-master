@@ -42,7 +42,6 @@ addLayer("Po", {upgrades: { 11: {
         title: "Fragment Synergy II",
         description: "Weakly multiply fragment gain by points + 1",
         cost: new Decimal(100),
-    }
     },
     25: {
         title: "Milestone Unlock",
