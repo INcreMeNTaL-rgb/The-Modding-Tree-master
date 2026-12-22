@@ -115,6 +115,24 @@ milestones: {
             unlocked() { return hasMilestone('Po', 1) },
         },
     },
+    doReset(resettingLayer) {
+    if (layers[resettingLayer].row <= this.row) return
+
+    let keep = []
+
+    let keptUpgrades = []
+    let keepCount = Math.max(0, player.basics.milestones.length - 1) // 1 Po upgrade per Basics milestone after 0
+    let upgradeOrder = [11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35] // List your Po upgrade IDs in order
+
+    for (let id of upgradeOrder) {
+        if (keptUpgrades.length >= keepCount) break
+        if (hasUpgrade("Po", id)) keptUpgrades.push(id)
+    }
+
+    layerDataReset("Po", keep)
+    if (!keep.includes("upgrades")) player.Po.upgrades = keptUpgrades
+},
+
 
     layerShown() { return true }
 ,
@@ -140,7 +158,8 @@ milestones: {
         if (hasUpgrade('Po', 34)) mult = mult.times(3)
         if (hasUpgrade('Po', 35)) mult = mult.times(9)
         if (hasMilestone('Po', 2)) mult = mult.times(3)
-        if (hasMilestone('Bc', 1)) mult = mult.times(2)
+        if (hasMilestone('Bc', 0)) mult = mult.times(2)
+        if (hasMilestone('Bc', 1)) mult = mult.times(1.5)
         return mult
     },
 
@@ -164,6 +183,12 @@ addLayer("Bc", {
         0: {
             requirementDescription: "1 Basic",
             effectDescription: "Gain 100% of point reset gain per second and multiply point gain by 2",
+            done() { return player.Bc.points.gte(1) },
+        },
+        1: {
+            requirementDescription: "2 Basics",
+            effectDescription: "Keep Point upgrade 11 and multiply point gain by 1.5",
+            done() { return player.Bc.points.gte(2) },
         },
     },
     name: "Basics", // This is optional, only used in a few places, If absent it just uses the layer id.
