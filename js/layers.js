@@ -51,9 +51,15 @@ addLayer("Po", {upgrades: { 11: {
 },
 milestones: {
         0: {
-            requirementDescription: "100 Points",
+            requirementDescription: "200 Points",
             effectDescription: "Multiply Fragment gain by 4 and Points gain by 3.",
-            done() { return player.Po.points.gte(100) },
+            done() { return player.Po.points.gte(200) },
+            unlocked() { return hasUpgrade('Po', 25) },
+        },
+        1: {
+            requirementDescription: "500 Points",
+            effectDescription: "Multiply Fragment gain by 5 and Unlock a new row of upgrades.",
+            done() { return player.Po.points.gte(500) },
             unlocked() { return hasUpgrade('Po', 25) },
         },
     },
