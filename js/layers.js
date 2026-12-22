@@ -47,8 +47,19 @@ addLayer("Po", {upgrades: { 11: {
         title: "Milestone Unlock",
         description: "Unlocks milestones",
         cost: new Decimal(150),
-    }
+    },
 },
+milestones: {
+        0: {
+            requirementDescription: "100 Points",
+            effectDescription: "Multiply Fragment gain by 4 and Points gain by 3.",
+            done() { return player.Po.points.gte(100) },
+            unlocked() { return hasUpgrade('Po', 25) },
+        },
+    },
+
+    layerShown() { return true }
+,
     name: "Points", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "Po", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
@@ -67,6 +78,7 @@ addLayer("Po", {upgrades: { 11: {
         mult = new Decimal(1)
     	if (hasUpgrade('Po', 21)) mult = mult.times(1.5)
         if (hasUpgrade('Po', 22)) mult = mult.times(2)
+        if (hasMilestone('Po', 0)) mult = mult.times(2)
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
