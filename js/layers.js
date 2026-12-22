@@ -140,14 +140,57 @@ milestones: {
         if (hasUpgrade('Po', 34)) mult = mult.times(3)
         if (hasUpgrade('Po', 35)) mult = mult.times(9)
         if (hasMilestone('Po', 2)) mult = mult.times(3)
+        if (hasMilestone('Bc', 1)) mult = mult.times(2)
         return mult
     },
+
+    passiveGeneration() {
+    if (hasMilestone('Bc', 0)) return 1 // Generates 100% of Points gain per second
+    return 0
+},
+
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
     },
     row: 0, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
         {key: "P", description: "P: Reset for Points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    layerShown(){return true}
+})
+
+addLayer("Bc", {
+    milestones: {
+        0: {
+            requirementDescription: "1 Basic",
+            effectDescription: "Gain 100% of point reset gain per second and multiply point gain by 2",
+        },
+    },
+    name: "Basics", // This is optional, only used in a few places, If absent it just uses the layer id.
+    symbol: "Bc", // This appears on the layer's node. Default is the id with the first letter capitalized
+    branches: ["Po"],
+    position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    startData() { return {
+        unlocked: true,
+		points: new Decimal(0),
+    }},
+    color: "#84e4ff",
+    requires: new Decimal(500000), // Can be a function that takes requirement increases into account
+    resource: "Basics", // Name of prestige currency
+    baseResource: "Points", // Name of resource prestige is based on
+    baseAmount() {return player.Po.points}, // Get the current amount of baseResource
+    type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    exponent: 0.5, // Prestige currency exponent
+    gainMult() { // Calculate the multiplier for main currency from bonuses
+        mult = new Decimal(1)
+        return mult
+    },
+    gainExp() { // Calculate the exponent on main currency from bonuses
+        return new Decimal(1)
+    },
+    row: 1, // Row the layer is in on the tree (0 is the first row)
+    hotkeys: [
+        {key: "B", description: "B: Reset for Basics", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown(){return true}
 })
