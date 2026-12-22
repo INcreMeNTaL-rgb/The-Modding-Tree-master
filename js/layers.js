@@ -48,6 +48,12 @@ addLayer("Po", {upgrades: { 11: {
         description: "Unlocks milestones",
         cost: new Decimal(150),
     },
+    31: {
+        title: "Fragment Boost IV",
+        description: "Triple Fragment gain.",
+        cost: new Decimal(1000),
+        unlocked() { return hasMilestone('Po', 0) }, // Hidden until milestone 0 is completed!
+    },
 },
 milestones: {
         0: {
