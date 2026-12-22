@@ -52,7 +52,13 @@ addLayer("Po", {upgrades: { 11: {
         title: "Fragment Boost IV",
         description: "Triple Fragment gain.",
         cost: new Decimal(1000),
-        unlocked() { return hasMilestone('Po', 0) }, // Hidden until milestone 0 is completed!
+        unlocked() { return hasMilestone('Po', 1) }, // Hidden until milestone 0 is completed!
+    },
+    32: {
+        title: "Fragment Synergy III",
+        description: "Fragment gain is multiplied by itself.",
+        cost: new Decimal(1500),
+        unlocked() { return hasMilestone('Po', 1) }, // Hidden until milestone 1 is completed!
     },
 },
 milestones: {
@@ -66,6 +72,12 @@ milestones: {
             requirementDescription: "500 Points",
             effectDescription: "Multiply Fragment gain by 5 and Unlock a new row of upgrades.",
             done() { return player.Po.points.gte(500) },
+            unlocked() { return hasUpgrade('Po', 25) },
+        },
+        1: {
+            requirementDescription: "10000 Points",
+            effectDescription: "Multiply Point gain by 3 and Unlock a new Layer.",
+            done() { return player.Po.points.gte(10000) },
             unlocked() { return hasUpgrade('Po', 25) },
         },
     },
