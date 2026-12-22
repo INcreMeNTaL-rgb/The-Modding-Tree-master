@@ -78,6 +78,13 @@ addLayer("Po", {upgrades: { 11: {
         unlocked() { return hasMilestone('Po', 1) }, // Hidden until milestone 1 is completed!
         unlocked() { return hasUpgrade('Po', 32) },
     },
+    34: {
+        title: "Point Boost III",
+        description: "Multiply point gain by 3",
+        cost: new Decimal(25),
+        unlocked() { return hasMilestone('Po', 1) },
+        unlocked() { return hasUpgrade('Po', 21) },
+    },
 },
 milestones: {
         0: {
@@ -123,6 +130,7 @@ milestones: {
     	if (hasUpgrade('Po', 21)) mult = mult.times(1.5)
         if (hasUpgrade('Po', 22)) mult = mult.times(2)
         if (hasMilestone('Po', 0)) mult = mult.times(2)
+        if (hasUpgrade('Po', 34)) mult = mult.times(3)
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
