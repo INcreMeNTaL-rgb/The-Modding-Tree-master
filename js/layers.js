@@ -7,58 +7,69 @@ addLayer("Po", {upgrades: { 11: {
         title: "Fragment Boost II",
         description: "Multiply fragment gain by 2",
         cost: new Decimal(2),
+        unlocked() { return hasUpgrade('Po', 11) },
     },
     13: {
         title: "Fragment Boost III",
         description: "Multiply fragment gain by 1.75",
         cost: new Decimal(3),
+        unlocked() { return hasUpgrade('Po', 12) },
     },
     14: {
         title: "Fragment Synergy I",
         description: "Multiply fragement gain by itself",
         cost: new Decimal(5),
+        unlocked() { return hasUpgrade('Po', 13) },
     },
     15: {
         title: "Point-Fragment Synergy I",
         description: "Multiply fragement gain by points + 1",
         cost: new Decimal(10),
+        unlocked() { return hasUpgrade('Po', 14) },
     },
     21: {
         title: "Point Boost I",
         description: "Multiply point gain by 50%",
         cost: new Decimal(15),
+        unlocked() { return hasUpgrade('Po', 15) },
     },
     22: {
         title: "Point Boost II",
         description: "Multiply point gain by 100%",
         cost: new Decimal(25),
+        unlocked() { return hasUpgrade('Po', 21) },
     },
     23: {
         title: "Fragment Synergy II",
         description: "Weakly multiply fragment gain by itself",
         cost: new Decimal(50),
+        unlocked() { return hasUpgrade('Po', 22) },
     },
     24: {
         title: "Fragment Synergy II",
         description: "Weakly multiply fragment gain by points + 1",
         cost: new Decimal(100),
+        unlocked() { return hasUpgrade('Po', 23) },
     },
     25: {
         title: "Milestone Unlock",
         description: "Unlocks milestones",
         cost: new Decimal(150),
+        unlocked() { return hasUpgrade('Po', 24) },
     },
     31: {
         title: "Fragment Boost IV",
         description: "Triple Fragment gain.",
         cost: new Decimal(1000),
         unlocked() { return hasMilestone('Po', 1) }, // Hidden until milestone 0 is completed!
+        unlocked() { return hasUpgrade('Po', 25) },
     },
     32: {
         title: "Fragment Synergy III",
         description: "Fragment gain is multiplied by itself.",
         cost: new Decimal(1500),
         unlocked() { return hasMilestone('Po', 1) }, // Hidden until milestone 1 is completed!
+        unlocked() { return hasUpgrade('Po', 31) },
     },
 },
 milestones: {
@@ -74,7 +85,7 @@ milestones: {
             done() { return player.Po.points.gte(500) },
             unlocked() { return hasUpgrade('Po', 25) },
         },
-        1: {
+        2: {
             requirementDescription: "10000 Points",
             effectDescription: "Multiply Point gain by 3 and Unlock a new Layer.",
             done() { return player.Po.points.gte(10000) },
