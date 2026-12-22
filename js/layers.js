@@ -118,10 +118,8 @@ milestones: {
     doReset(resettingLayer) {
     if (layers[resettingLayer].row <= this.row) return
 
-    let keep = []
-
     let keptUpgrades = []
-    let keepCount = Math.max(0, player.basics.milestones.length - 1) // 1 Po upgrade per Basics milestone after 0
+    let keepCount = Math.max(0, player.Bc.milestones.length - 1) // 1 Po upgrade per Basics milestone after 0
     let upgradeOrder = [11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35] // List your Po upgrade IDs in order
 
     for (let id of upgradeOrder) {
@@ -196,7 +194,7 @@ addLayer("Bc", {
     branches: ["Po"],
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
-        unlocked: true,
+        unlocked: false,
 		points: new Decimal(0),
     }},
     color: "#84e4ff",
@@ -204,8 +202,8 @@ addLayer("Bc", {
     resource: "Basics", // Name of prestige currency
     baseResource: "Points", // Name of resource prestige is based on
     baseAmount() {return player.Po.points}, // Get the current amount of baseResource
-    type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    exponent: 0.5, // Prestige currency exponent
+    type: "static", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    exponent: 0.99, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
         return mult
@@ -217,5 +215,7 @@ addLayer("Bc", {
     hotkeys: [
         {key: "B", description: "B: Reset for Basics", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
-    layerShown(){return true}
+    layerShown()
+    {return hasMilestone('Po', 2) || player[this.layer].unlocked },
+
 })
