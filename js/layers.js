@@ -46,7 +46,7 @@ addLayer("Po", {upgrades: { 11: {
         unlocked() { return hasUpgrade('Po', 22) },
     },
     24: {
-        title: "Fragment Synergy II",
+        title: "Point-Fragment Synergy II",
         description: "Weakly multiply fragment gain by points + 1",
         cost: new Decimal(100),
         unlocked() { return hasUpgrade('Po', 23) },
@@ -71,6 +71,13 @@ addLayer("Po", {upgrades: { 11: {
         unlocked() { return hasMilestone('Po', 1) }, // Hidden until milestone 1 is completed!
         unlocked() { return hasUpgrade('Po', 31) },
     },
+    33: {
+        title: "Point-Fragment Synergy III",
+        description: "Fragment gain is multiplied by points+1.",
+        cost: new Decimal(2000),
+        unlocked() { return hasMilestone('Po', 1) }, // Hidden until milestone 1 is completed!
+        unlocked() { return hasUpgrade('Po', 32) },
+    },
 },
 milestones: {
         0: {
@@ -84,12 +91,14 @@ milestones: {
             effectDescription: "Multiply Fragment gain by 5 and Unlock a new row of upgrades.",
             done() { return player.Po.points.gte(500) },
             unlocked() { return hasUpgrade('Po', 25) },
+            unlocked() { return hasMilestone('Po', 0) },
         },
         2: {
-            requirementDescription: "10000 Points",
+            requirementDescription: "100000 Points",
             effectDescription: "Multiply Point gain by 3 and Unlock a new Layer.",
-            done() { return player.Po.points.gte(10000) },
+            done() { return player.Po.points.gte(100000) },
             unlocked() { return hasUpgrade('Po', 25) },
+            unlocked() { return hasMilestone('Po', 1) },
         },
     },
 

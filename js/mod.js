@@ -53,6 +53,7 @@ function getPointGen() {
 	if (hasMilestone('Po', 1)) gain = gain.times(5)
 	if (hasUpgrade('Po', 31)) gain = gain.times(3)
 	if (hasUpgrade('Po', 32)) gain = gain.times(player.Po.points.add(1).log10().add(1).pow(0.2))
+	if (hasUpgrade('Po', 33)) gain = gain.times(player.Po.points.add(1).log10().add(1).pow(0.2))
 	return gain
 }
 
