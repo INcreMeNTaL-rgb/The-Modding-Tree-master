@@ -207,18 +207,43 @@ addLayer("Bc", {
         3: {
             requirementDescription: "6 Basics",
             effectDescription: "Keep Point upgrade 13",
-            done() { return player.Bc.points.gte(8) },
+            done() { return player.Bc.points.gte(6) },
         },
         4: {
             requirementDescription: "8 Basics",
             effectDescription: "Keep Point upgrade 14",
-            done() { return player.Bc.points.gte(16) },
+            done() { return player.Bc.points.gte(8) },
         },
         5: {
             requirementDescription: "10 Basics",
             effectDescription: "Keep Point milestone 0 and Keep Point upgrade 15 plus multiply point gain by 3",
-            done() { return player.Bc.points.gte(32) },
-        }
+            done() { return player.Bc.points.gte(10) },
+        },
+        6: {
+            requirementDescription: "15 Basics",
+            effectDescription: "Keep Point upgrade 21 and Mutiply fragment gain by 10, yes, 10",
+            done() { return player.Bc.points.gte(15) }
+        },
+        7: {
+            requirementDescription: "25 Basics",
+            effectDescription: "Keep Point upgrade 22",
+            done() { return player.Bc.points.gte(25) }
+        },
+        8: {
+            requirementDescription: "50 Basics",
+            effectDescription: "Keep Point upgrade 23",
+            done() { return player.Bc.points.gte(50) }
+        },
+        9: {
+            requirementDescription: "75 Basics",
+            effectDescription: "Keep Point upgrade 24",
+            done() { return player.Bc.points.gte(75) }
+        },
+        10: {
+            requirementDescription: "100 Basics",
+            effectDescription: "Keep Point milestone 1 and Keep Point upgrade 25 and Unlock Basics Buyable 1",
+            done() { return player.Bc.points.gte(100) }
+        },
     },
     name: "Basics", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "Bc", // This appears on the layer's node. Default is the id with the first letter capitalized
@@ -246,7 +271,6 @@ addLayer("Bc", {
     hotkeys: [
         {key: "B", description: "B: Reset for Basics", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
-    layerShown()
-    {return hasMilestone('Po', 2) },
+    layerShown() { return hasMilestone('Po', 2) || player.Bc.points.gt(0) },
 
 })

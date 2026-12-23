@@ -1,6 +1,6 @@
 let modInfo = {
 	name: "The Very Long Tree",
-	author: "nobody",
+	author: "INcreMeNTaL-rgb, credits to Acamaeda and Jacorb",
 	pointsName: "Fragments",
 	modFiles: ["layers.js", "tree.js"],
 
@@ -54,6 +54,7 @@ function getPointGen() {
 	if (hasUpgrade('Po', 31)) gain = gain.times(3)
 	if (hasUpgrade('Po', 32)) gain = gain.times(player.Po.points.add(1).log10().add(1).pow(0.2))
 	if (hasUpgrade('Po', 33)) gain = gain.times(player.Po.points.add(1).log10().add(1).pow(0.2))
+	if (hasMilestone('Bc', 6)) gain = gain.times(10)
 	return gain
 }
 
