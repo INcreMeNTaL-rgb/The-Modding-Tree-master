@@ -18,8 +18,11 @@ let VERSION = {
 
 let changelog = `<h1>Changelog:</h1><br>
 	<h3>v0.0</h3><br>
-		- Added things.<br>
-		- Added stuff.`
+		- Added Points.<br>
+		- Added Fragments.
+		- Added Basics.<br>
+		- Added a lot of upgrades and milestones.<br>
+		- Added a lot of features.<br>`
 
 let winText = `Congratulations! You have reached the end and beaten this game, but for now...`
 
@@ -68,7 +71,7 @@ var displayThings = [
 
 // Determines when the game "ends"
 function isEndgame() {
-	return player.points.gte(new Decimal("e280000000"))
+	return player.Bc.points.gte(new Decimal("100"))
 }
 
 
