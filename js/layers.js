@@ -115,22 +115,6 @@ milestones: {
             unlocked() { return hasMilestone('Po', 1) },
         },
     },
-    doReset(resettingLayer) {
-    if (layers[resettingLayer].row <= this.row) return
-
-    let keptUpgrades = []
-    let keepCount = Math.max(0, player.Bc.milestones.length - 1) // 1 Po upgrade per Basics milestone after 0
-    let upgradeOrder = [11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35] // List your Po upgrade IDs in order
-
-    for (let id of upgradeOrder) {
-        if (keptUpgrades.length >= keepCount) break
-        if (hasUpgrade("Po", id)) keptUpgrades.push(id)
-    }
-
-    layerDataReset("Po", keep)
-    if (!keep.includes("upgrades")) player.Po.upgrades = keptUpgrades
-},
-
 
     layerShown() { return true }
 ,
@@ -152,12 +136,14 @@ milestones: {
         mult = new Decimal(1)
     	if (hasUpgrade('Po', 21)) mult = mult.times(1.5)
         if (hasUpgrade('Po', 22)) mult = mult.times(2)
-        if (hasMilestone('Po', 0)) mult = mult.times(2)
+        if (hasMilestone('Po', 0)) mult = mult.times(3)
         if (hasUpgrade('Po', 34)) mult = mult.times(3)
         if (hasUpgrade('Po', 35)) mult = mult.times(9)
         if (hasMilestone('Po', 2)) mult = mult.times(3)
         if (hasMilestone('Bc', 0)) mult = mult.times(2)
         if (hasMilestone('Bc', 1)) mult = mult.times(1.5)
+        if (hasMilestone('Bc', 2)) mult = mult.times(1.25)
+        if (hasMilestone('Bc', 5)) mult = mult.times(3)
         return mult
     },
 
@@ -165,6 +151,31 @@ milestones: {
     if (hasMilestone('Bc', 0)) return 1 // Generates 100% of Points gain per second
     return 0
 },
+
+    doReset(resettingLayer) {
+        if (layers[resettingLayer].row <= this.row) return
+
+        // Keep 1 Po upgrade per Bc milestone after milestone 0
+        let keptUpgrades = []
+        let milestonesOwned = player.Bc ? player.Bc.milestones.length : 0
+        let keepCount = Math.max(0, milestonesOwned - 1)
+        let upgradeOrder = [11, 12, 13, 14, 15, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35]
+
+        for (let id of upgradeOrder) {
+            if (keptUpgrades.length >= keepCount) break
+            if (hasUpgrade("Po", id)) keptUpgrades.push(id)
+        }
+
+        // Keep Po milestones 0, 1, and 2 at Bc milestones 5, 10, and 15
+        let keptMilestones = []
+        if (hasMilestone("Bc", 5) && hasMilestone("Po", 0)) keptMilestones.push(0)
+        if (hasMilestone("Bc", 10) && hasMilestone("Po", 1)) keptMilestones.push(1)
+        if (hasMilestone("Bc", 15) && hasMilestone("Po", 2)) keptMilestones.push(2)
+
+        layerDataReset("Po")
+        player.Po.upgrades = keptUpgrades
+        player.Po.milestones = keptMilestones
+    },
 
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
@@ -188,6 +199,26 @@ addLayer("Bc", {
             effectDescription: "Keep Point upgrade 11 and multiply point gain by 1.5",
             done() { return player.Bc.points.gte(2) },
         },
+        2: {
+            requirementDescription: "4 Basics",
+            effectDescription: "Keep Point upgrade 12 and multiply point gain by 1.25",
+            done() { return player.Bc.points.gte(4) },
+        },
+        3: {
+            requirementDescription: "6 Basics",
+            effectDescription: "Keep Point upgrade 13",
+            done() { return player.Bc.points.gte(8) },
+        },
+        4: {
+            requirementDescription: "8 Basics",
+            effectDescription: "Keep Point upgrade 14",
+            done() { return player.Bc.points.gte(16) },
+        },
+        5: {
+            requirementDescription: "10 Basics",
+            effectDescription: "Keep Point milestone 0 and Keep Point upgrade 15 plus multiply point gain by 3",
+            done() { return player.Bc.points.gte(32) },
+        }
     },
     name: "Basics", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "Bc", // This appears on the layer's node. Default is the id with the first letter capitalized
@@ -202,8 +233,8 @@ addLayer("Bc", {
     resource: "Basics", // Name of prestige currency
     baseResource: "Points", // Name of resource prestige is based on
     baseAmount() {return player.Po.points}, // Get the current amount of baseResource
-    type: "static", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    exponent: 0.99, // Prestige currency exponent
+    type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
         return mult
@@ -216,6 +247,6 @@ addLayer("Bc", {
         {key: "B", description: "B: Reset for Basics", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown()
-    {return hasMilestone('Po', 2) || player[this.layer].unlocked },
+    {return hasMilestone('Po', 2) },
 
 })
