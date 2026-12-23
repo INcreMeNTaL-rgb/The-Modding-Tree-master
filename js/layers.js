@@ -241,7 +241,7 @@ addLayer("Bc", {
         },
         10: {
             requirementDescription: "100 Basics",
-            effectDescription: "Keep Point milestone 1 and Keep Point upgrade 25 and Unlock Basics Buyable 1",
+            effectDescription: "Keep Point milestone 1 and Keep Point upgrade 25 and Unlock Basics Buyable 1 this is ENDGAME",
             done() { return player.Bc.points.gte(100) }
         },
     },
