@@ -59,6 +59,7 @@ function getPointGen() {
 	if (hasUpgrade('Po', 33)) gain = gain.times(player.Po.points.add(1).log10().add(1).pow(0.2))
 	if (hasMilestone('Bc', 6)) gain = gain.times(10)
 	gain = gain.times(buyableEffect('Bc', 11))
+	if (hasMilestone('Bc', 12)) gain = gain.times(3)
 	return gain
 }
 

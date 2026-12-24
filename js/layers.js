@@ -144,6 +144,7 @@ milestones: {
         if (hasMilestone('Bc', 1)) mult = mult.times(1.5)
         if (hasMilestone('Bc', 2)) mult = mult.times(1.25)
         if (hasMilestone('Bc', 5)) mult = mult.times(3)
+        mult = mult.times(buyableEffect('Bc', 12))
         return mult
     },
 
@@ -257,7 +258,7 @@ addLayer("Bc", {
         },
         11: {
             requirementDescription: "150 Basics",
-            effectDescription: "Keep Point upgrade 31",
+            effectDescription: "Keep Point upgrade 31 and Multiply Basics gain by 3",
             done() { return player.Bc.points.gte(150) },
             unlocked() { return hasMilestone('Bc', 10) }
         },
@@ -272,7 +273,19 @@ addLayer("Bc", {
             effectDescription: "Keep Point upgrade 33 and Multiply Basics gain by 2",
             done() { return player.Bc.points.gte(300) },
             unlocked() { return hasMilestone('Bc', 12) }
-        }
+        },
+        14: {
+            requirementDescription: "500 Basics",
+            effectDescription: "Keep Point upgrade 34",
+            done() { return player.Bc.points.gte(500) },
+            unlocked() { return hasMilestone('Bc', 13) }
+        },
+        15: {
+            requirementDescription: "750 Basics",
+            effectDescription: "Keep Point upgrade 35 and Keep Point milestone 2 and Unlock One More Buyable",
+            done() { return player.Bc.points.gte(750) },
+            unlocked() { return hasMilestone('Bc', 14) }
+        },
     },
     buyables: {
     11: {
@@ -284,7 +297,7 @@ addLayer("Bc", {
             return new Decimal(1.25).pow(x) // Multiplies by 1.5x per purchase
         },
         display() {
-            return "Multiply Fragment gain by 1.5x per level.\n\
+            return "Multiply Fragment gain by 1.25x per level.\n\
             Cost: " + format(tmp[this.layer].buyables[this.id].cost) + " Basics\n\
             Amount: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "\n\
             Currently: " + format(tmp[this.layer].buyables[this.id].effect) + "x"
@@ -296,7 +309,28 @@ addLayer("Bc", {
             player[this.layer].points = player[this.layer].points.sub(this.cost())
             setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
         },
-        purchaseLimit: new Decimal(25), // Optional: remove this line for unlimited levels
+    },
+     12: {
+        title: "Point Booster", // Name shown at the top of the button
+        cost(x) { // x is how many times you've already bought it (starts at 0)
+            return new Decimal(1.25).pow(x).times(35) // Costs 5, 10, 20, 40...
+        },
+        effect(x) { // Bonus calculated from amount owned (x)
+            return new Decimal(1.15).pow(x) // Multiplies by 1.5x per purchase
+        },
+        display() {
+            return "Multiply Point gain by 1.15x per level.\n\
+            Cost: " + format(tmp[this.layer].buyables[this.id].cost) + " Basics\n\
+            Amount: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "\n\
+            Currently: " + format(tmp[this.layer].buyables[this.id].effect) + "x"
+        },
+        canAfford() {
+            return player[this.layer].points.gte(this.cost())
+        },
+        buy() {
+            player[this.layer].points = player[this.layer].points.sub(this.cost())
+            setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+        },
     },
 },
     name: "Basics", // This is optional, only used in a few places, If absent it just uses the layer id.
@@ -313,9 +347,10 @@ addLayer("Bc", {
     baseResource: "Points", // Name of resource prestige is based on
     baseAmount() {return player.Po.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    exponent: 0.375, // Prestige currency exponent
+    exponent: 0.45, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        if (hasMilestone('Bc', 11)) mult = mult.times(3)
         if (hasMilestone('Bc', 13)) mult = mult.times(2)
         return mult
     },
