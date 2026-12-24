@@ -60,6 +60,7 @@ function getPointGen() {
 	if (hasMilestone('Bc', 6)) gain = gain.times(10)
 	gain = gain.times(buyableEffect('Bc', 11))
 	if (hasMilestone('Bc', 12)) gain = gain.times(3)
+	if (hasMilestone('Bc', 15)) gain = gain.times(5)
 	return gain
 }
 
@@ -73,7 +74,7 @@ var displayThings = [
 
 // Determines when the game "ends"
 function isEndgame() {
-	return player.Bc.points.gte(new Decimal(10000))
+	return player.Pr.points.gte(new Decimal(10000))
 }
 
 

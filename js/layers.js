@@ -286,6 +286,12 @@ addLayer("Bc", {
             done() { return player.Bc.points.gte(750) },
             unlocked() { return hasMilestone('Bc', 14) }
         },
+        16: {
+            requirementDescription: "1000 Basics",
+            effectDescription: "Unlock a new layer and multiply fragment gain by 5",
+            done() { return player.Bc.points.gte(1000) },
+            unlocked() { return hasMilestone('Bc', 15) }
+        },
     },
     buyables: {
     11: {
@@ -363,6 +369,42 @@ addLayer("Bc", {
     hotkeys: [
         {key: "B", description: "B: Reset for Basics", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
-    layerShown() { return hasMilestone('Po', 2) || player.Bc.points.gt(0) },
+    layerShown() { return hasMilestone('Po', 2) || player.Bc.points.gt(0) || player.Pr.points.gt(0) },
+})
 
+addLayer("Pr", {
+    milestones: {
+        0: {
+            requirementDescription: "1 Prestige Point",
+            effectdescription: "Multiply fragment gain by 20, Pount gain by 10, and Basics gain by 5 + keep all basic milestones on reset.",
+            done() { return player.Pr.points.gte(1) },
+        },
+    },
+    name: "Prestige Points", // This is optional, only used in a few places, If absent it just uses the layer id.
+    symbol: "Pr", // This appears on the layer's node. Default is the id with the first letter capitalized
+    branches: ["Bc"],
+    position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    startData() { return {
+        unlocked: false,
+		points: new Decimal(0),
+    }},
+    color: "#31aeb0",
+    requires: new Decimal(5e9), // Can be a function that takes requirement increases into account
+    resource: "Prestige Points", // Name of prestige currency
+    baseResource: "Fragments", // Name of resource prestige is based on
+    baseAmount() {return player.points}, // Get the current amount of baseResource
+    type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    exponent: 0.5, // Prestige currency exponent
+    gainMult() { // Calculate the multiplier for main currency from bonuses
+        mult = new Decimal(1)
+        return mult
+    },
+    gainExp() { // Calculate the exponent on main currency from bonuses
+        return new Decimal(1)
+    },
+    row: 2, // Row the layer is in on the tree (0 is the first row)
+    hotkeys: [
+        {key: "P+1", description: "P+1: Reset for Prestige Points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    layerShown() { return hasMilestone('Bc', 15) || player.Pr.points.gt(0) },
 })
