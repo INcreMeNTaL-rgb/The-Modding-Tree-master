@@ -309,6 +309,7 @@ addLayer("Bc", {
             player[this.layer].points = player[this.layer].points.sub(this.cost())
             setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
         },
+        unlocked() { return hasMilestone('Bc', 10) }
     },
      12: {
         title: "Point Booster", // Name shown at the top of the button
@@ -331,6 +332,7 @@ addLayer("Bc", {
             player[this.layer].points = player[this.layer].points.sub(this.cost())
             setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
         },
+        unlocked() { return hasMilestone('Bc', 15) }
     },
 },
     name: "Basics", // This is optional, only used in a few places, If absent it just uses the layer id.
