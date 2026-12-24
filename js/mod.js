@@ -58,6 +58,7 @@ function getPointGen() {
 	if (hasUpgrade('Po', 32)) gain = gain.times(player.Po.points.add(1).log10().add(1).pow(0.2))
 	if (hasUpgrade('Po', 33)) gain = gain.times(player.Po.points.add(1).log10().add(1).pow(0.2))
 	if (hasMilestone('Bc', 6)) gain = gain.times(10)
+	gain = gain.times(buyableEffect('Bc', 11))
 	return gain
 }
 
@@ -71,7 +72,7 @@ var displayThings = [
 
 // Determines when the game "ends"
 function isEndgame() {
-	return player.Bc.points.gte(new Decimal("100"))
+	return player.Bc.points.gte(new Decimal(10000))
 }
 
 

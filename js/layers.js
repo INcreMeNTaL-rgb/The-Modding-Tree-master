@@ -198,53 +198,107 @@ addLayer("Bc", {
             requirementDescription: "2 Basics",
             effectDescription: "Keep Point upgrade 11 and multiply point gain by 1.5",
             done() { return player.Bc.points.gte(2) },
+            unlocked() { return hasMilestone('Bc', 0) },
+
         },
         2: {
             requirementDescription: "4 Basics",
             effectDescription: "Keep Point upgrade 12 and multiply point gain by 1.25",
             done() { return player.Bc.points.gte(4) },
+            unlocked() { return hasMilestone('Bc', 1) },
         },
         3: {
             requirementDescription: "6 Basics",
             effectDescription: "Keep Point upgrade 13",
             done() { return player.Bc.points.gte(6) },
+            unlocked() { return hasMilestone('Bc', 2) },
         },
         4: {
             requirementDescription: "8 Basics",
             effectDescription: "Keep Point upgrade 14",
             done() { return player.Bc.points.gte(8) },
+            unlocked() { return hasMilestone('Bc', 3) },
         },
         5: {
             requirementDescription: "10 Basics",
             effectDescription: "Keep Point milestone 0 and Keep Point upgrade 15 plus multiply point gain by 3",
             done() { return player.Bc.points.gte(10) },
+            unlocked() { return hasMilestone('Bc', 4) },
         },
         6: {
             requirementDescription: "15 Basics",
             effectDescription: "Keep Point upgrade 21 and Mutiply fragment gain by 10, yes, 10",
-            done() { return player.Bc.points.gte(15) }
+            done() { return player.Bc.points.gte(15) },
+            unlocked() { return hasMilestone('Bc', 5) }
         },
         7: {
             requirementDescription: "25 Basics",
             effectDescription: "Keep Point upgrade 22",
-            done() { return player.Bc.points.gte(25) }
+            done() { return player.Bc.points.gte(25) },
+            unlocked() { return hasMilestone('Bc', 6) }
         },
         8: {
             requirementDescription: "50 Basics",
             effectDescription: "Keep Point upgrade 23",
-            done() { return player.Bc.points.gte(50) }
+            done() { return player.Bc.points.gte(50) },
+            unlocked() { return hasMilestone('Bc', 7) }
         },
         9: {
             requirementDescription: "75 Basics",
             effectDescription: "Keep Point upgrade 24",
-            done() { return player.Bc.points.gte(75) }
+            done() { return player.Bc.points.gte(75) },
+            unlocked() { return hasMilestone('Bc', 8) }
         },
         10: {
             requirementDescription: "100 Basics",
-            effectDescription: "Keep Point milestone 1 and Keep Point upgrade 25 and Unlock Basics Buyable 1 this is ENDGAME",
-            done() { return player.Bc.points.gte(100) }
+            effectDescription: "Keep Point milestone 1 and Keep Point upgrade 25 and Unlock Basics Buyable 1",
+            done() { return player.Bc.points.gte(100) },
+            unlocked() { return hasMilestone('Bc', 9) }
         },
+        11: {
+            requirementDescription: "150 Basics",
+            effectDescription: "Keep Point upgrade 31",
+            done() { return player.Bc.points.gte(150) },
+            unlocked() { return hasMilestone('Bc', 10) }
+        },
+        12: {
+            requirementDescription: "200 Basics",
+            effectDescription: "Keep Point upgrade 32 and Multiply fragment gain by 3",
+            done() { return player.Bc.points.gte(200) },
+            unlocked() { return hasMilestone('Bc', 11) }
+        },
+        13: {
+            requirementDescription: "300 Basics",
+            effectDescription: "Keep Point upgrade 33 and Multiply Basics gain by 2",
+            done() { return player.Bc.points.gte(300) },
+            unlocked() { return hasMilestone('Bc', 12) }
+        }
     },
+    buyables: {
+    11: {
+        title: "Fragment Booster", // Name shown at the top of the button
+        cost(x) { // x is how many times you've already bought it (starts at 0)
+            return new Decimal(1.3).pow(x).times(25) // Costs 5, 10, 20, 40...
+        },
+        effect(x) { // Bonus calculated from amount owned (x)
+            return new Decimal(1.25).pow(x) // Multiplies by 1.5x per purchase
+        },
+        display() {
+            return "Multiply Fragment gain by 1.5x per level.\n\
+            Cost: " + format(tmp[this.layer].buyables[this.id].cost) + " Basics\n\
+            Amount: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "\n\
+            Currently: " + format(tmp[this.layer].buyables[this.id].effect) + "x"
+        },
+        canAfford() {
+            return player[this.layer].points.gte(this.cost())
+        },
+        buy() {
+            player[this.layer].points = player[this.layer].points.sub(this.cost())
+            setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+        },
+        purchaseLimit: new Decimal(25), // Optional: remove this line for unlimited levels
+    },
+},
     name: "Basics", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "Bc", // This appears on the layer's node. Default is the id with the first letter capitalized
     branches: ["Po"],
@@ -259,9 +313,10 @@ addLayer("Bc", {
     baseResource: "Points", // Name of resource prestige is based on
     baseAmount() {return player.Po.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    exponent: 0.5, // Prestige currency exponent
+    exponent: 0.375, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        if (hasMilestone('Bc', 13)) mult = mult.times(2)
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
