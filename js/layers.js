@@ -416,10 +416,16 @@ addLayer("Pr", {upgrades: {
     },
     22: {
         title: "Buyable Unlocker",
-        description: "Unlock 4 new PrestigeBuyables",
-        cost: new Decimal(250),
+        description: "Unlock 4 new Prestige Buyables and Multiply Prestige Point gain by 3",
+        cost: new Decimal(150),
         unlocked() { return hasUpgrade('Pr', 21) },
     },
+    23: {
+        title: "Prestige Booster",
+        description: "Multiply Prestige Point Gain By 5",
+        cost: new Decimal(300),
+        unlocked() { return hasUpgrade('Pr', 22)}
+    }
 },
     milestones: {
         0: {
@@ -499,7 +505,7 @@ addLayer("Pr", {upgrades: {
         unlocked() { return hasUpgrade('Pr', 22) }
     },
     14: {
-        title: "Prestige One and a 2/10 and 5/100", // Name shown at the top of the button
+        title: "Prestige One and a 2/10 and 5/100-er", // Name shown at the top of the button
         cost(x) { // x is how many times you've already bought it (starts at 0)
             return new Decimal(1.2).pow(x).times(100)
         },
@@ -537,7 +543,9 @@ addLayer("Pr", {upgrades: {
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        if (hasUpgrade('Pr', 22)) mult = mult.times(3);
         mult = mult.times(buyableEffect('Pr', 14));
+        if (hasUpgrade('Pr', 23)) mult = mult.times(5);
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
