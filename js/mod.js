@@ -61,6 +61,7 @@ function getPointGen() {
 	gain = gain.times(buyableEffect('Bc', 11))
 	if (hasMilestone('Bc', 12)) gain = gain.times(3)
 	if (hasMilestone('Bc', 15)) gain = gain.times(5)
+	if (hasMilestone('Pr', 0)) gain = gain.times(20)
 	return gain
 }
 

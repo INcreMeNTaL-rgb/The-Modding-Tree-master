@@ -145,6 +145,7 @@ milestones: {
         if (hasMilestone('Bc', 2)) mult = mult.times(1.25)
         if (hasMilestone('Bc', 5)) mult = mult.times(3)
         mult = mult.times(buyableEffect('Bc', 12))
+        if (hasMilestone('Pr', 0)) mult = mult.times(10)
         return mult
     },
 
@@ -360,6 +361,7 @@ addLayer("Bc", {
         mult = new Decimal(1)
         if (hasMilestone('Bc', 11)) mult = mult.times(3)
         if (hasMilestone('Bc', 13)) mult = mult.times(2)
+        if (hasMilestone('Pr', 0)) mult = mult.times(5)
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -376,7 +378,7 @@ addLayer("Pr", {
     milestones: {
         0: {
             requirementDescription: "1 Prestige Point",
-            effectdescription: "Multiply fragment gain by 20, Pount gain by 10, and Basics gain by 5 + keep all basic milestones on reset.",
+            effectDescription: "Multiply Fragment gain by 20 and Point gain by 10 and Basics gain by 5 + keep all basic milestones on reset",
             done() { return player.Pr.points.gte(1) },
         },
     },
@@ -404,7 +406,8 @@ addLayer("Pr", {
     },
     row: 2, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
-        {key: "P+1", description: "P+1: Reset for Prestige Points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+        {key: "P1", description: "P1: Reset for Prestige Points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown() { return hasMilestone('Bc', 15) || player.Pr.points.gt(0) },
 })
+
