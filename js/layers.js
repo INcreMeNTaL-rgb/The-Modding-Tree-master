@@ -116,8 +116,6 @@ milestones: {
         },
     },
 
-    layerShown() { return true }
-,
     name: "Points", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "Po", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
@@ -503,6 +501,6 @@ addLayer("Pr", {upgrades: {
     hotkeys: [
         {key: "P1", description: "P1: Reset for Prestige Points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
-    layerShown() { return hasMilestone('Bc', 15) || player.Pr.points.gt(0) },
+    layerShown() { return hasMilestone('Bc', 16) || player.Pr.points.gt(0) },
 })
 

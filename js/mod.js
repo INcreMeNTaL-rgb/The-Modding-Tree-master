@@ -64,7 +64,7 @@ function getPointGen() {
 	if (hasMilestone('Bc', 15)) gain = gain.times(5)
 	if (hasUpgrade('Pr', 11)) gain = gain.times(20)
 	if (hasMilestone('Pr', 0)) gain = gain.times(20)
-	if (hasUpgrade('Pr', 12)) gain = gain.times(player.Pr.points.times(player.Bc.points).log10().add(1))
+	if (hasUpgrade('Pr', 12)) gain = gain.times(player.Pr.points.times(player.Bc.points).add(1).log10().add(1))
 	if (hasUpgrade('Pr', 13)) gain = gain.times(getBuyableAmount('Bc', 11).add(getBuyableAmount('Bc', 12)).add(1).add(1))
 	if (hasUpgrade('Pr', 21)) gain = gain.times(10)
 	gain = gain.times(buyableEffect('Pr', 11))
