@@ -364,6 +364,20 @@ addLayer("Bc", {
         if (hasMilestone('Pr', 0)) mult = mult.times(5)
         return mult
     },
+
+        doReset(resettingLayer) {
+        if (layers[resettingLayer].row <= this.row) return
+
+        let keep = []
+        if (resettingLayer == "Pr") keep.push("milestones") // Replace "Pr" with your new layer's exact ID
+
+        layerDataReset("Bc", keep)
+    },
+
+    passiveGeneration() {
+        if (hasMilestone('Pr', 0)) return 1 // Generates 100% of Basics gain per second
+        return 0
+    },
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
     },
@@ -374,11 +388,29 @@ addLayer("Bc", {
     layerShown() { return hasMilestone('Po', 2) || player.Bc.points.gt(0) || player.Pr.points.gt(0) },
 })
 
-addLayer("Pr", {
+addLayer("Pr", {upgrades: {
+    11: {
+        title: "Whoa!",
+        description: "Multiply Fragment gain by 20",
+        cost: new Decimal(5),
+    },
+    12: {
+        title: "Prestige-Basics Boost",
+        description: "Multiply Fragment gain by Points and Basics",
+        cost: new Decimal(25),
+        unlocked() { return hasUpgrade('Pr', 11) },
+    },
+    13: {
+        title: "Buyable Boost",
+        description: "Multiply Fragment gain by Basics Buyable 1 and 2",
+        cost: new Decimal(50),
+        unlocked() { return hasUpgrade('Pr', 12) },
+    },
+},
     milestones: {
         0: {
             requirementDescription: "1 Prestige Point",
-            effectDescription: "Multiply Fragment gain by 20 and Point gain by 10 and Basics gain by 5 + keep all basic milestones on reset",
+            effectDescription: "Multiply Fragment gain by 20 and Point gain by 10 and Basics gain by 5 and keep all basic milestones on reset and gain 100% of Basics gain per second",
             done() { return player.Pr.points.gte(1) },
         },
     },
@@ -391,10 +423,10 @@ addLayer("Pr", {
 		points: new Decimal(0),
     }},
     color: "#31aeb0",
-    requires: new Decimal(5e9), // Can be a function that takes requirement increases into account
+    requires: new Decimal(5e12), // Can be a function that takes requirement increases into account
     resource: "Prestige Points", // Name of prestige currency
-    baseResource: "Fragments", // Name of resource prestige is based on
-    baseAmount() {return player.points}, // Get the current amount of baseResource
+    baseResource: "Points", // Name of resource prestige is based on
+    baseAmount() {return player.Po.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
