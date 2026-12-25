@@ -1,5 +1,5 @@
 let modInfo = {
-	name: "The Very Long Tree",
+	name: "The Very Short Tree",
 	author: "INcreMeNTaL-rgb, credits to Acamaeda and Jacorb",
 	pointsName: "Fragments",
 	modFiles: ["layers.js", "tree.js"],
@@ -12,8 +12,8 @@ let modInfo = {
 
 // Set your version in num and name
 let VERSION = {
-	num: "1.0",
-	name: "The Very Long Tree",
+	num: "0.1",
+	name: "The Very Short Tree",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
@@ -21,6 +21,7 @@ let changelog = `<h1>Changelog:</h1><br>
 		- Added Points.<br>
 		- Added Fragments.
 		- Added Basics.<br>
+		- Added Prestige Points.<br>
 		- Added a lot of upgrades and milestones.<br>
 		- Added a lot of features.<br>`
 
@@ -63,8 +64,10 @@ function getPointGen() {
 	if (hasMilestone('Bc', 15)) gain = gain.times(5)
 	if (hasUpgrade('Pr', 11)) gain = gain.times(20)
 	if (hasMilestone('Pr', 0)) gain = gain.times(20)
-	if (hasUpgrade('Pr', 12)) gain = gain.times(player.Pr.points.add(player.Bc.points).log10().add(1).pow(0.1))
-	if (hasUpgrade('Pr', 13)) gain = gain.times(getBuyableAmount('Bc', 11).add(getBuyableAmount('Bc', 12)).add(1).log10().add(1).pow(0.1))
+	if (hasUpgrade('Pr', 12)) gain = gain.times(player.Pr.points.times(player.Bc.points).log10().add(1))
+	if (hasUpgrade('Pr', 13)) gain = gain.times(getBuyableAmount('Bc', 11).add(getBuyableAmount('Bc', 12)).add(1).add(1))
+	if (hasUpgrade('Pr', 21)) gain = gain.times(10)
+	gain = gain.times(buyableEffect('Pr', 11))
 	return gain
 }
 

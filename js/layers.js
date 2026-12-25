@@ -146,6 +146,8 @@ milestones: {
         if (hasMilestone('Bc', 5)) mult = mult.times(3)
         mult = mult.times(buyableEffect('Bc', 12))
         if (hasMilestone('Pr', 0)) mult = mult.times(10)
+        if (hasUpgrade('Pr', 21)) mult = mult.times(10)
+        mult = mult.times(buyableEffect('Pr', 12))
         return mult
     },
 
@@ -362,6 +364,7 @@ addLayer("Bc", {
         if (hasMilestone('Bc', 11)) mult = mult.times(3)
         if (hasMilestone('Bc', 13)) mult = mult.times(2)
         if (hasMilestone('Pr', 0)) mult = mult.times(5)
+        if (hasUpgrade('Pr', 21)) mult = mult.times(10)
         return mult
     },
 
@@ -406,6 +409,18 @@ addLayer("Pr", {upgrades: {
         cost: new Decimal(50),
         unlocked() { return hasUpgrade('Pr', 12) },
     },
+    21: {
+        title: "Big Multiplier",
+        description: "Multiply Fragments gain by 10 and Points gain by 10 and Basics gain by 10",
+        cost: new Decimal(100),
+        unlocked() { return hasUpgrade('Pr', 13) },
+    },
+    22: {
+        title: "Buyable Unlocker",
+        description: "Unlock 4 new PrestigeBuyables",
+        cost: new Decimal(250),
+        unlocked() { return hasUpgrade('Pr', 21) },
+    },
 },
     milestones: {
         0: {
@@ -414,6 +429,54 @@ addLayer("Pr", {upgrades: {
             done() { return player.Pr.points.gte(1) },
         },
     },
+    buyables: {
+    11: {
+        title: "Fragment Doubler", // Name shown at the top of the button
+        cost(x) { // x is how many times you've already bought it (starts at 0)
+            return new Decimal(2.5).pow(x).times(100) // Costs 5, 10, 20, 40...
+        },
+        effect(x) { // Bonus calculated from amount owned (x)
+            return new Decimal(2).pow(x) // Multiplies by 2x per purchase
+        },
+        display() {
+            return "Multiply Fragment gain by 2x per level.\n\
+            Cost: " + format(tmp[this.layer].buyables[this.id].cost) + " Prestige Points\n\
+            Amount: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "\n\
+            Currently: " + format(tmp[this.layer].buyables[this.id].effect) + "x"
+        },
+        canAfford() {
+            return player[this.layer].points.gte(this.cost())
+        },
+        buy() {
+            player[this.layer].points = player[this.layer].points.sub(this.cost())
+            setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+        },
+        unlocked() { return hasUpgrade('Pr', 22) }
+    },
+     12: {
+        title: "Point One and Half-er", // Name shown at the top of the button
+        cost(x) { // x is how many times you've already bought it (starts at 0)
+            return new Decimal(2).pow(x).times(100) // Costs 5, 10, 20, 40...
+        },
+        effect(x) { // Bonus calculated from amount owned (x)
+            return new Decimal(1.5).pow(x) // Multiplies by 1.5x per purchase
+        },
+        display() {
+            return "Multiply Point gain by 1.5x per level.\n\
+            Cost: " + format(tmp[this.layer].buyables[this.id].cost) + " Prestige Points\n\
+            Amount: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "\n\
+            Currently: " + format(tmp[this.layer].buyables[this.id].effect) + "x"
+        },
+        canAfford() {
+            return player[this.layer].points.gte(this.cost())
+        },
+        buy() {
+            player[this.layer].points = player[this.layer].points.sub(this.cost())
+            setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+        },
+        unlocked() { return hasUpgrade('Pr', 22) }
+    },
+},
     name: "Prestige Points", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "Pr", // This appears on the layer's node. Default is the id with the first letter capitalized
     branches: ["Bc"],
