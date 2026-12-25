@@ -359,10 +359,11 @@ addLayer("Bc", {
     exponent: 0.45, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
-        if (hasMilestone('Bc', 11)) mult = mult.times(3)
-        if (hasMilestone('Bc', 13)) mult = mult.times(2)
-        if (hasMilestone('Pr', 0)) mult = mult.times(5)
-        if (hasUpgrade('Pr', 21)) mult = mult.times(10)
+        if (hasMilestone('Bc', 11)) mult = mult.times(3);
+        if (hasMilestone('Bc', 13)) mult = mult.times(2);
+        if (hasMilestone('Pr', 0)) mult = mult.times(5);
+        if (hasUpgrade('Pr', 21)) mult = mult.times(10);
+        mult = mult.times(buyableEffect('Pr', 13));
         return mult
     },
 
@@ -474,10 +475,53 @@ addLayer("Pr", {upgrades: {
         },
         unlocked() { return hasUpgrade('Pr', 22) }
     },
+    13: {
+        title: "Basic Doubler", // Name shown at the top of the button
+        cost(x) { // x is how many times you've already bought it (starts at 0)
+            return new Decimal(2.5).pow(x).times(100)
+        },
+        effect(x) {
+            return new Decimal(2).pow(x)
+        },
+        display() {
+            return "Multiply Basics gain by 2x per level.\n\
+            Cost: " + format(tmp[this.layer].buyables[this.id].cost) + " Prestige Points\n\
+            Amount: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "\n\
+            Currently: " + format(tmp[this.layer].buyables[this.id].effect) + "x"
+        },
+        canAfford() {
+            return player[this.layer].points.gte(this.cost())
+        },
+        buy() {
+            player[this.layer].points = player[this.layer].points.sub(this.cost())
+            setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+        },
+        unlocked() { return hasUpgrade('Pr', 22) }
+    },
+    14: {
+        title: "Prestige One and a 2/10 and 5/100", // Name shown at the top of the button
+        cost(x) { // x is how many times you've already bought it (starts at 0)
+            return new Decimal(1.2).pow(x).times(100)
+        },
+        effect(x) {
+            return new Decimal(1.25).pow(x)
+        },
+        display() {
+            return "Multiply Prestige Point gain by 1.25x per level.\n\
+            Cost: " + format(tmp[this.layer].buyables[this.id].cost) + " Prestige Points\n\
+            Amount: " + formatWhole(getBuyableAmount(this.layer, this.id)) + "\n\
+            Currently: " + format(tmp[this.layer].buyables[this.id].effect) + "x"
+        },
+        canAfford() {
+            return player[this.layer].points.gte(this.cost())
+        },
+        buy() {
+            player[this.layer].points = player[this.layer].points.sub(this.cost())
+            setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
+        },
+        unlocked() { return hasUpgrade('Pr', 22) }
+    },
 },
-    name: "Prestige Points", // This is optional, only used in a few places, If absent it just uses the layer id.
-    symbol: "Pr", // This appears on the layer's node. Default is the id with the first letter capitalized
-    branches: ["Bc"],
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
         unlocked: false,
@@ -489,9 +533,11 @@ addLayer("Pr", {upgrades: {
     baseResource: "Points", // Name of resource prestige is based on
     baseAmount() {return player.Po.points}, // Get the current amount of baseResource
     type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    branches: ["Bc"],
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        mult = mult.times(buyableEffect('Pr', 14));
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses
