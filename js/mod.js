@@ -67,6 +67,9 @@ function getPointGen() {
 	if (hasUpgrade('Pr', 12)) gain = gain.times(player.Pr.points.times(player.Bc.points).add(1).log10().add(1))
 	if (hasUpgrade('Pr', 13)) gain = gain.times(getBuyableAmount('Bc', 11).add(getBuyableAmount('Bc', 12)).add(1).add(1))
 	if (hasUpgrade('Pr', 21)) gain = gain.times(10)
+	if (hasUpgrade('Pr', 31)) gain = gain.times(1000000)
+	if (hasUpgrade('Pr', 32)) gain = gain.times(1000000000)
+	if (hasMilestone('Up', 0)) gain = gain.times(1000000)
 	gain = gain.times(buyableEffect('Pr', 11))
 	return gain
 }
@@ -81,7 +84,7 @@ var displayThings = [
 
 // Determines when the game "ends"
 function isEndgame() {
-	return player.Pr.points.gte(new Decimal(10000))
+	return player.Pr.points.gte(new Decimal(1e32))
 }
 
 

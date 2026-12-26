@@ -53,7 +53,7 @@ addLayer("Po", {upgrades: { 11: {
     },
     25: {
         title: "Milestone Unlock",
-        description: "Unlocks milestones",
+        description: "Unlocks milestones and Boost Points by 2",
         cost: new Decimal(150),
         unlocked() { return hasUpgrade('Po', 24) },
     },
@@ -134,6 +134,7 @@ milestones: {
         mult = new Decimal(1)
     	if (hasUpgrade('Po', 21)) mult = mult.times(1.5)
         if (hasUpgrade('Po', 22)) mult = mult.times(2)
+        if (hasUpgrade('Po', 25)) mult = mult.times(2)
         if (hasMilestone('Po', 0)) mult = mult.times(3)
         if (hasUpgrade('Po', 34)) mult = mult.times(3)
         if (hasUpgrade('Po', 35)) mult = mult.times(9)
@@ -142,10 +143,12 @@ milestones: {
         if (hasMilestone('Bc', 1)) mult = mult.times(1.5)
         if (hasMilestone('Bc', 2)) mult = mult.times(1.25)
         if (hasMilestone('Bc', 5)) mult = mult.times(3)
+        if (hasMilestone('Bc', 16)) mult = mult.times(25)
         mult = mult.times(buyableEffect('Bc', 12))
         if (hasMilestone('Pr', 0)) mult = mult.times(10)
         if (hasUpgrade('Pr', 21)) mult = mult.times(10)
         mult = mult.times(buyableEffect('Pr', 12))
+        if (hasUpgrade('Pr', 32)) mult = mult.times(0.00001)
         return mult
     },
 
@@ -253,7 +256,7 @@ addLayer("Bc", {
         },
         10: {
             requirementDescription: "100 Basics",
-            effectDescription: "Keep Point milestone 1 and Keep Point upgrade 25 and Unlock Basics Buyable 1",
+            effectDescription: "Keep Point milestone 1 and Keep Point upgrade 25 and Unlock Basics Buyable 1 and multiply basics gain by 2",
             done() { return player.Bc.points.gte(100) },
             unlocked() { return hasMilestone('Bc', 9) }
         },
@@ -289,7 +292,7 @@ addLayer("Bc", {
         },
         16: {
             requirementDescription: "1000 Basics",
-            effectDescription: "Unlock a new layer and multiply fragment gain by 5",
+            effectDescription: "Unlock a new layer and multiply fragment gain by 5 and point gain by 25",
             done() { return player.Bc.points.gte(1000) },
             unlocked() { return hasMilestone('Bc', 15) }
         },
@@ -339,7 +342,8 @@ addLayer("Bc", {
             player[this.layer].points = player[this.layer].points.sub(this.cost())
             setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
         },
-        unlocked() { return hasMilestone('Bc', 15) }
+        unlocked() { return hasMilestone('Bc', 15) },
+        purchaseLimit: new Decimal(15),
     },
 },
     automate() {
@@ -365,6 +369,7 @@ addLayer("Bc", {
     exponent: 0.45, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        if (hasMilestone('Bc', 10)) mult = mult.times(2);
         if (hasMilestone('Bc', 11)) mult = mult.times(3);
         if (hasMilestone('Bc', 13)) mult = mult.times(2);
         if (hasMilestone('Pr', 0)) mult = mult.times(5);
@@ -431,7 +436,24 @@ addLayer("Pr", {upgrades: {
         description: "Multiply Prestige Point Gain By 5",
         cost: new Decimal(300),
         unlocked() { return hasUpgrade('Pr', 22)}
-    }
+    },
+    31: {
+        title: "I love Boosts",
+        description: "Multiply Fragment Gain by 1000000",
+        cost: new Decimal(1e15),
+        unlocked() { return hasUpgrade('Pr', 23)}
+    },
+    32: {
+        title: "Hmm...",
+        description: "Multiply Fragment Gain by 1000000000 but Divide Points by 100000",
+        cost: new Decimal(1e17),
+        unlocked() { return hasUpgrade('Pr', 31)}
+    },
+    33: {title: "Layer?",
+        description: "Unlock Upgrade Points and Upgrade Power",
+        cost: new Decimal(1e22),
+        unlocked() { return hasUpgrade('Pr', 32)}
+    },
 },
     milestones: {
         0: {
@@ -443,6 +465,7 @@ addLayer("Pr", {upgrades: {
             requirementDescription: "75 Prestige Points",
             effectDescription: "Autobuy Basics Buyables 1 and 2",
             done() { return player.Pr.points.gte(75) },
+            unlocked() { return hasMilestone('Pr', 0)}
         },
     },
     buyables: {
@@ -490,7 +513,7 @@ addLayer("Pr", {upgrades: {
             player[this.layer].points = player[this.layer].points.sub(this.cost())
             setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
         },
-        unlocked() { return hasUpgrade('Pr', 22) }
+        unlocked() { return hasUpgrade('Pr', 22) },
     },
     13: {
         title: "Basic Doubler", // Name shown at the top of the button
@@ -518,7 +541,7 @@ addLayer("Pr", {upgrades: {
     14: {
         title: "Prestige One and a 2/10 and 5/100-er", // Name shown at the top of the button
         cost(x) { // x is how many times you've already bought it (starts at 0)
-            return new Decimal(1.5).pow(x).times(100)
+            return new Decimal(1.75).pow(x).times(100)
         },
         effect(x) {
             return new Decimal(1.25).pow(x)
@@ -536,9 +559,18 @@ addLayer("Pr", {upgrades: {
             player[this.layer].points = player[this.layer].points.sub(this.cost())
             setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
         },
-        unlocked() { return hasUpgrade('Pr', 22) }
+        unlocked() { return hasUpgrade('Pr', 22) },
+        purchaseLimit: new Decimal(17),
     },
 },
+automate() {
+        if (hasMilestone("Up", 0)) { // Replace with whatever milestone or upgrade unlocks the autobuyer
+            buyBuyable("Pr", 11)
+            buyBuyable("Pr", 12)
+            buyBuyable("Pr", 13)
+            buyBuyable("Pr", 14)
+        }
+    },
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
         unlocked: false,
@@ -559,8 +591,25 @@ addLayer("Pr", {upgrades: {
         if (hasUpgrade('Pr', 23)) mult = mult.times(5);
         return mult
     },
+
+        doReset(resettingLayer) {
+        if (layers[resettingLayer].row <= this.row) return
+
+        let keep = []
+        if (resettingLayer == "Up") {
+            keep.push("milestones")
+            keep.push("upgrades")
+        }
+
+        layerDataReset("Pr", keep)
+        },
+
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
+    },
+    passiveGeneration() {
+        if (hasMilestone('Up', 0)) return 1 // Generates 100% of Basics gain per second
+        return 0
     },
     row: 2, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
@@ -569,3 +618,76 @@ addLayer("Pr", {upgrades: {
     layerShown() { return hasMilestone('Bc', 16) || player.Pr.points.gt(0) },
 })
 
+addLayer("Up",{milestones: {
+        0: {
+            requirementDescription: "1 Upgrade Point",
+            effectDescription: "Multiply Fragments By 1000000 and keep everything Prestige also Autobuy Prestige Buyable",
+            done() { return player.Up.points.gte(1) },
+        },
+},
+position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    startData() { return {
+        unlocked: false,
+		points: new Decimal(0),
+    }},
+    color: "#fffb00",
+    requires: new Decimal(1e25), // Can be a function that takes requirement increases into account
+    resource: "Upgrade Points", // Name of prestige currency
+    baseResource: "Prestige Points", // Name of resource prestige is based on
+    baseAmount() {return player.Pr.points}, // Get the current amount of baseResource
+    type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    branches: ["Pr"],
+    exponent: 0.5, // Prestige currency exponent
+    gainMult() { // Calculate the multiplier for main currency from bonuses
+        mult = new Decimal(1)
+        return mult
+    },
+    gainExp() { // Calculate the exponent on main currency from bonuses
+        return new Decimal(1)
+    },
+    row: 3, // Row the layer is in on the tree (0 is the first row)
+    hotkeys: [
+        {key: "P1", description: "P1: Reset for Prestige Points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    layerShown() { return hasUpgrade('Pr', 33) || player.Up.points.gt(0) },
+})
+
+addLayer("Upr",{
+    tabFormat: [
+        "main-display",
+        "resource-display",
+        "blank",
+        "milestones",
+        "buyables",
+        "upgrades",
+    ],
+position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    startData() { return {
+        unlocked: false,
+		points: new Decimal(0),
+    }},
+    color: "#00ffea",
+    requires: new Decimal(1), // Can be a function that takes requirement increases into account
+    resource: "Upgrade Power", // Name of prestige currency
+    baseResource: "Upgrade Points", // Name of resource prestige is based on
+    baseAmount() {return player.Up.points}, // Get the current amount of baseResource
+    type: "normal", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    branches: ["Pr"],
+    exponent: 0.5, // Prestige currency exponent
+    gainMult() { // Calculate the multiplier for main currency from bonuses
+        mult = new Decimal(1)
+        return mult
+    },
+    gainExp() { // Calculate the exponent on main currency from bonuses
+        return new Decimal(1)
+    },
+    passiveGeneration() {
+        if (hasMilestone('Up', 0)) return 1
+        return 0
+    },
+    row: 3, // Row the layer is in on the tree (0 is the first row)
+    hotkeys: [
+        {key: "P1", description: "P1: Reset for Prestige Points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    layerShown() { return hasMilestone('Up', 0) || player.Upr.points.gt(0) },
+})
