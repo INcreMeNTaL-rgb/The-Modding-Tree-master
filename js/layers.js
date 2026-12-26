@@ -490,7 +490,8 @@ addLayer("Pr", {upgrades: {
             player[this.layer].points = player[this.layer].points.sub(this.cost())
             setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
         },
-        unlocked() { return hasUpgrade('Pr', 22) }
+        unlocked() { return hasUpgrade('Pr', 22) },
+        purchaseLimit: new Decimal(55),
     },
      12: {
         title: "Point One and Half-er", // Name shown at the top of the button
@@ -514,6 +515,7 @@ addLayer("Pr", {upgrades: {
             setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
         },
         unlocked() { return hasUpgrade('Pr', 22) },
+        purchaseLimit: new Decimal(70),
     },
     13: {
         title: "Basic Doubler", // Name shown at the top of the button
@@ -536,7 +538,8 @@ addLayer("Pr", {upgrades: {
             player[this.layer].points = player[this.layer].points.sub(this.cost())
             setBuyableAmount(this.layer, this.id, getBuyableAmount(this.layer, this.id).add(1))
         },
-        unlocked() { return hasUpgrade('Pr', 22) }
+        unlocked() { return hasUpgrade('Pr', 22) },
+        purchaseLimit: new Decimal(60),
     },
     14: {
         title: "Prestige One and a 2/10 and 5/100-er", // Name shown at the top of the button
@@ -661,6 +664,35 @@ addLayer("Upr",{
         "buyables",
         "upgrades",
     ],
+        upgrades: {
+        11: {
+            title: "Me Like Upgrade",
+            description: "Start the upgrade tree. Multiply Fragment gain by 1000.",
+            cost: new Decimal(10),
+        },
+        21: {
+            title: "Left Branch: Synergy",
+            description: "Basics boost Prestige Points.",
+            cost: new Decimal(20),
+            branches:[11], // Draws a line connecting 21 up to 11
+            unlocked() { return hasUpgrade(this.layer, 11) },
+        },
+        22: {
+            title: "Right Branch: Insanity",
+            description: "Hectuple Basics gain.",
+            cost: new Decimal(20),
+            branches:[11], // Draws a line connecting 22 up to 11
+            unlocked() { return hasUpgrade(this.layer, 11) },
+        },
+        31: {
+            title: "B.O.O.S.T",
+            description: "Multiply all previous currencies by 10.",
+            cost: new Decimal(10),
+            branches:[21, 22], // Draws two lines connecting 31 to both 21 and 22
+            unlocked() { return hasUpgrade(this.layer, 21) && hasUpgrade(this.layer, 22) },
+        },
+    },
+
 position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
         unlocked: false,
