@@ -507,7 +507,7 @@ addLayer("Pr", {upgrades: {
     14: {
         title: "Prestige One and a 2/10 and 5/100-er", // Name shown at the top of the button
         cost(x) { // x is how many times you've already bought it (starts at 0)
-            return new Decimal(1.2).pow(x).times(100)
+            return new Decimal(1.45).pow(x).times(100)
         },
         effect(x) {
             return new Decimal(1.25).pow(x)
