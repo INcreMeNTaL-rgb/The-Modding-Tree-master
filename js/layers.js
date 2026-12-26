@@ -342,6 +342,12 @@ addLayer("Bc", {
         unlocked() { return hasMilestone('Bc', 15) }
     },
 },
+    automate() {
+        if (hasMilestone("Pr", 1)) { // Replace with whatever milestone or upgrade unlocks the autobuyer
+            buyBuyable("Bc", 11)
+            buyBuyable("Bc", 12)
+        }
+    },
     name: "Basics", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "Bc", // This appears on the layer's node. Default is the id with the first letter capitalized
     branches: ["Po"],
@@ -429,9 +435,14 @@ addLayer("Pr", {upgrades: {
 },
     milestones: {
         0: {
-            requirementDescription: "1 Prestige Point",
+            requirementDescription: "1 Prestige Points",
             effectDescription: "Multiply Fragment gain by 20 and Point gain by 10 and Basics gain by 5 and keep all basic milestones on reset and gain 100% of Basics gain per second",
             done() { return player.Pr.points.gte(1) },
+        },
+        1: {
+            requirementDescription: "75 Prestige Points",
+            effectDescription: "Autobuy Basics Buyables 1 and 2",
+            done() { return player.Pr.points.gte(75) },
         },
     },
     buyables: {
@@ -461,7 +472,7 @@ addLayer("Pr", {upgrades: {
      12: {
         title: "Point One and Half-er", // Name shown at the top of the button
         cost(x) { // x is how many times you've already bought it (starts at 0)
-            return new Decimal(2).pow(x).times(100) // Costs 5, 10, 20, 40...
+            return new Decimal(2.25).pow(x).times(100) // Costs 5, 10, 20, 40...
         },
         effect(x) { // Bonus calculated from amount owned (x)
             return new Decimal(1.5).pow(x) // Multiplies by 1.5x per purchase
@@ -484,7 +495,7 @@ addLayer("Pr", {upgrades: {
     13: {
         title: "Basic Doubler", // Name shown at the top of the button
         cost(x) { // x is how many times you've already bought it (starts at 0)
-            return new Decimal(2.5).pow(x).times(100)
+            return new Decimal(3).pow(x).times(100)
         },
         effect(x) {
             return new Decimal(2).pow(x)
@@ -507,7 +518,7 @@ addLayer("Pr", {upgrades: {
     14: {
         title: "Prestige One and a 2/10 and 5/100-er", // Name shown at the top of the button
         cost(x) { // x is how many times you've already bought it (starts at 0)
-            return new Decimal(1.45).pow(x).times(100)
+            return new Decimal(1.5).pow(x).times(100)
         },
         effect(x) {
             return new Decimal(1.25).pow(x)
