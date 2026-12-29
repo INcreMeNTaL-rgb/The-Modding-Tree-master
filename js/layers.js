@@ -15,13 +15,43 @@ addLayer("H", {upgrades: {11: {
     cost: new Decimal(3),
     unlocked() { return hasUpgrade('H', 12) },
     },
-    13: {
+    14: {
     title: "Tritium",
     description: "Multiply Atom gain By Itself",
     cost: new Decimal(4),
     unlocked() { return hasUpgrade('H', 13) },
     effect() {
-        return player.points.add(1).log(5).add(1) // Calculates the bonus
+        return player.points.add(1).log(5).add(1).pow(0.3) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
+    },
+    21: {
+    title: "Even More Bonds I Guess?",
+    description: "Multiply Hydrogen Gain by 2",
+    cost: new Decimal(5),
+    unlocked() { return hasUpgrade('H', 14) },
+    },
+    22: {
+    title: "Quadtium?",
+    description: "Multiply Atom Gain by Hydrogen",
+    cost: new Decimal(15),
+    unlocked() { return hasUpgrade('H', 21) },
+    effect() {
+        return player.H.points.add(1).log(5).add(1).pow(0.3) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
+    },
+    23: {
+    title: "Liquid Hydrogen",
+    description: "Multiply Hydrogen by Atoms",
+    cost: new Decimal(25),
+    unlocked() { return hasUpgrade('H', 21) },
+    effect() {
+        return player.points.add(1).log(10).add(1).pow(0.3) // Calculates the bonus
     },
     effectDisplay() {
         return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
@@ -45,6 +75,8 @@ addLayer("H", {upgrades: {11: {
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
         if (hasUpgrade('H', 11))mult = mult.times(1.5)
+        if (hasUpgrade('H', 21))mult = mult.times(2)
+        if (hasUpgrade('H', 23))mult = mult.times(player.points.add(1).log(10).add(1).pow(0.3))
         return mult
     },
     gainExp() { // Calculate the exponent on main currency from bonuses

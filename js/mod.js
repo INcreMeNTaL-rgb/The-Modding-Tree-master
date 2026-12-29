@@ -45,7 +45,8 @@ function getPointGen() {
 	if (hasUpgrade('H', 11))gain = gain.times(1.5)
 	if (hasUpgrade('H', 12))gain = gain.times(2)
 	if (hasUpgrade('H', 13))gain = gain.times(1.5)
-	if (hasUpgrade('H', 14))gain = gain.times(player.points.add(1).log(5).add(1))
+	if (hasUpgrade('H', 14))gain = gain.times(player.points.add(1).log(5).add(1).pow(0.5))
+	if (hasUpgrade('H', 21))gain = gain.times(player.H.points.add(1).log(5).add(1).pow(0.5))
 	return gain
 }
 
