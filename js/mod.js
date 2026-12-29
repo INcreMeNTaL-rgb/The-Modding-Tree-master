@@ -6,7 +6,7 @@ let modInfo = {
 
 	discordName: "",
 	discordLink: "",
-	initialStartPoints: new Decimal (10), // Used for hard resets and new players
+	initialStartPoints: new Decimal (0), // Used for hard resets and new players
 	offlineLimit: 1,  // In hours
 }
 
@@ -48,6 +48,8 @@ function getPointGen() {
 	if (hasUpgrade('H', 14))gain = gain.times(player.points.add(1).log(5).add(1).pow(0.5))
 	if (hasUpgrade('H', 22))gain = gain.times(player.H.points.add(1).log(5).add(1).pow(0.5))
 	if (hasUpgrade('H', 24))gain = gain.times(3)
+	if (hasMilestone('C', 0))gain = gain.times(4)
+	if (hasMilestone('C', 1))gain = gain.times(3)
 	return gain
 }
 

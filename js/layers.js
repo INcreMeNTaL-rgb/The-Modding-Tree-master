@@ -85,33 +85,63 @@ addLayer("H", {upgrades: {11: {
         if (hasUpgrade('H', 23))mult = mult.times(player.points.add(1).log(10).add(1).pow(0.3))
         return mult
     },
+
+    passiveGeneration() {
+        if (hasMilestone('C', 0)) return 1
+        return 0
+    },
+
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
     },
     row: 0, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
-        {key: "H", description: "H: Reset for Hydrogen", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+        {key: "h", description: "H: Reset for Hydrogen", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown(){return true}
 })
 
-addLayer("C",
-    name: "Hydrogen", // This is optional, only used in a few places, If absent it just uses the layer id.
-    symbol: "H", // This appears on the layer's node. Default is the id with the first letter capitalized
+addLayer("C",{milestones: {
+    0: {
+        requirementDescription: "1 Carbon",
+        effectDescription: "Gain 100% of Hydrogen Reset Gain per Second and Multiply Atom gain By 4.",
+        done() { return player.C.points.gte(1) },
+    },
+    1: {
+        requirementDescription: "2 Carbon",
+        effectDescription: "Multiply Atom gain By 3.",
+        done() { return player.C.points.gte(2) },
+    },
+},
+    name: "Carbon", // This is optional, only used in a few places, If absent it just uses the layer id.
+    symbol: "C", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
-        unlocked: true,
+        unlocked: false,
 		points: new Decimal(0),
     }},
     color: "#656565",
     requires: new Decimal(1000), // Can be a function that takes requirement increases into account
     resource: "Carbon", // Name of prestige currency
+    branches:['H'],
     baseResource: "Atoms", // Name of resource prestige is based on
     baseAmount() {return player.points}, // Get the current amount of baseResource
     type: "static", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
-    exponent: 0.5, // Prestige currency exponent
+    exponent: 1.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        return mult
+    },
+
+    gainExp() { // Calculate the exponent on main currency from bonuses
+        return new Decimal(1)
+    },
+    row: 1, // Row the layer is in on the tree (0 is the first row)
+    hotkeys: [
+        {key: "c", description: "C: Reset for Carbon", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    layerShown() {
+        return hasUpgrade('H', 24) || player[this.layer].points.gt(0)
+    },
+
 })
-
-
