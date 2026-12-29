@@ -56,6 +56,12 @@ addLayer("H", {upgrades: {11: {
     effectDisplay() {
         return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
     },
+    24: {
+    title: "Multiple Hydrogens",
+    description: "Multiply Atom gain By 3 and Unlock Carbon",
+    cost: new Decimal(2),
+    unlocked() { return hasUpgrade('H', 23) },
+    },
     },
 },
     name: "Hydrogen", // This is optional, only used in a few places, If absent it just uses the layer id.
