@@ -49,21 +49,21 @@ addLayer("H", {upgrades: {11: {
     title: "Liquid Hydrogen",
     description: "Multiply Hydrogen by Atoms",
     cost: new Decimal(25),
-    unlocked() { return hasUpgrade('H', 21) },
+    unlocked() { return hasUpgrade('H', 22) },
     effect() {
         return player.points.add(1).log(10).add(1).pow(0.3) // Calculates the bonus
     },
     effectDisplay() {
         return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
     },
+    },
     24: {
     title: "Multiple Hydrogens",
     description: "Multiply Atom gain By 3 and Unlock Carbon",
-    cost: new Decimal(2),
+    cost: new Decimal(40),
     unlocked() { return hasUpgrade('H', 23) },
     },
     },
-},
     name: "Hydrogen", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "H", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
@@ -90,7 +90,28 @@ addLayer("H", {upgrades: {11: {
     },
     row: 0, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
-        {key: "p", description: "P: Reset for prestige points", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+        {key: "H", description: "H: Reset for Hydrogen", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown(){return true}
 })
+
+addLayer("C",
+    name: "Hydrogen", // This is optional, only used in a few places, If absent it just uses the layer id.
+    symbol: "H", // This appears on the layer's node. Default is the id with the first letter capitalized
+    position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    startData() { return {
+        unlocked: true,
+		points: new Decimal(0),
+    }},
+    color: "#656565",
+    requires: new Decimal(1000), // Can be a function that takes requirement increases into account
+    resource: "Carbon", // Name of prestige currency
+    baseResource: "Atoms", // Name of resource prestige is based on
+    baseAmount() {return player.points}, // Get the current amount of baseResource
+    type: "static", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
+    exponent: 0.5, // Prestige currency exponent
+    gainMult() { // Calculate the multiplier for main currency from bonuses
+        mult = new Decimal(1)
+})
+
+
