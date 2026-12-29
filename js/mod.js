@@ -50,6 +50,9 @@ function getPointGen() {
 	if (hasUpgrade('H', 24))gain = gain.times(3)
 	if (hasMilestone('C', 0))gain = gain.times(4)
 	if (hasMilestone('C', 1))gain = gain.times(3)
+	if (hasMilestone('C', 2))gain = gain.times(player.C.points.add(1).times(3))
+	if (hasMilestone('C', 3))gain = gain.times(5)
+	if (hasUpgrade('C', 11))gain = gain.times(player.H.points.add(1).log(5).add(1))
 	return gain
 }
 
