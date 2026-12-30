@@ -201,6 +201,7 @@ upgrades: {11: {
         if (hasUpgrade('C', 12))mult = mult.div(player.C.points.add(1))
         if (hasUpgrade('C', 13))mult = mult.div(10)
         if (hasUpgrade('O', 12))mult = mult.div(3)
+        if (hasUpgrade('O', 22))mult = mult.div(player.O.points.log10().add(1))
         return mult
     },
 
@@ -232,6 +233,43 @@ addLayer("O", {upgrades: {11: {
     title: "Ozone",
     description: "Multiply Everything by 3",
     cost: new Decimal(10),
+    unlocked() { return hasUpgrade('O', 11) },
+    },
+    13: {
+    title: "One More Row",
+    description: "Multiply Oxygen by Carbon",
+    cost: new Decimal(100),
+    unlocked() { return hasUpgrade('O', 12) },
+    effect() {
+    return player.C.points.add(1) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
+    },
+    21: {
+    title: "Otom",
+    description: "Multiply Atoms by Oxygen",
+    cost: new Decimal(1000),
+    unlocked() { return hasUpgrade('O', 13) },
+    effect() {
+    return player.O.points.log10().add(1) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
+    },
+    22: {
+    title: "CO2 (Don't Worry no Layer Yet)",
+    description: "Multiply Carbon by Oxygen",
+    cost: new Decimal(5000),
+    unlocked() { return hasUpgrade('O', 21) },
+    effect() {
+    return player.O.points.log10().add(1) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
     },
 },
 name: "Oxygen", // This is optional, only used in a few places, If absent it just uses the layer id.
@@ -252,6 +290,7 @@ name: "Oxygen", // This is optional, only used in a few places, If absent it jus
         mult = new Decimal(1)
         if (hasUpgrade('O', 11))mult = mult.times(5)
         if (hasUpgrade('O', 12))mult = mult.times(3)
+        if (hasUpgrade('O', 13))mult = mult.times(player.C.points.add(1))
         return mult
     },
     

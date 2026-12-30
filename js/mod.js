@@ -57,6 +57,7 @@ function getPointGen() {
 	if (hasUpgrade('C', 13))gain = gain.times(10)
 	if (hasUpgrade('O', 11))gain = gain.times(player.O.points.pow(0.2).add(1))
 	if (hasUpgrade('O', 12))gain = gain.times(3)
+	if (hasUpgrade('O', 21))gain = gain.times(player.O.points.log10().add(1))
 	return gain
 }
 
