@@ -67,11 +67,12 @@ addLayer("H", {upgrades: {11: {
     name: "Hydrogen", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "H", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    branches: ["C"],
     startData() { return {
         unlocked: true,
 		points: new Decimal(0),
     }},
-    color: "#d4d4d4",
+    color: "#e0e0e0",
     requires: new Decimal(10), // Can be a function that takes requirement increases into account
     resource: "Hydrogen", // Name of prestige currency
     baseResource: "Atoms", // Name of resource prestige is based on
@@ -83,6 +84,7 @@ addLayer("H", {upgrades: {11: {
         if (hasUpgrade('H', 11))mult = mult.times(1.5)
         if (hasUpgrade('H', 21))mult = mult.times(2)
         if (hasUpgrade('H', 23))mult = mult.times(player.points.add(1).log(10).add(1).pow(0.3))
+        if (hasUpgrade('C', 13))mult = mult.times(10)
         return mult
     },
 
@@ -111,7 +113,7 @@ addLayer("H", {upgrades: {11: {
     layerShown(){return true}
 })
 
-addLayer("C",{milestones: {
+addLayer("C", {milestones: {
     0: {
         requirementDescription: "1 Carbon",
         effectDescription: "Gain 100% of Hydrogen Reset Gain per Second and Multiply Atom gain By 4.",
@@ -121,23 +123,51 @@ addLayer("C",{milestones: {
         requirementDescription: "2 Carbon",
         effectDescription: "Multiply Atom gain By 3.",
         done() { return player.C.points.gte(2) },
+        unlocked() { return hasMilestone('C', 0) },
     },
     2: {
         requirementDescription: "4 Carbon",
         effectDescription: "Multiply Atom gain By Carbon Amount x 3 and Keep Hydrogen Upgrades.",
         done() { return player.C.points.gte(4) },
+        unlocked() { return hasMilestone('C', 1) },
     },
     3: {
         requirementDescription: "5 Carbon",
         effectDescription: "Multiply Atom gain by 5 and Unlock some Carbon Upgrades.",
         done() { return player.C.points.gte(5) },
+        unlocked() { return hasMilestone('C', 2) },
     },
 },
 upgrades: {11: {
     title: "Oxygen yet?!",
     description: "Multiply Atom gain By Hydrogen again",
     cost: new Decimal(5),
+    unlocked() { return hasMilestone('C', 3) },
+    effect() {
+        return player.H.points.add(1).log(5).add(1) // Calculates the bonus
     },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
+    },
+    12: {
+    title: "I Love Graphene",
+    description: "Reduce Carbon Cost By itself and Multiply Atom gain By 10",
+    cost: new Decimal(6),
+    unlocked() { return hasUpgrade('C', 11) && hasMilestone('C', 3) },
+    effect() {
+    return player.C.points.add(1) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
+    },
+    12: {
+    title: "Methane",
+    description: "Reduce Carbon Cost By 10 and Multiply Hydrogen and Atom gain by 10",
+    cost: new Decimal(6),
+    unlocked() { return hasUpgrade('C', 12) && hasMilestone('C', 3) },
+},
     name: "Carbon", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "C", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
@@ -148,13 +178,14 @@ upgrades: {11: {
     color: "#656565",
     requires: new Decimal(1000), // Can be a function that takes requirement increases into account
     resource: "Carbon", // Name of prestige currency
-    branches:['H'],
     baseResource: "Atoms", // Name of resource prestige is based on
     baseAmount() {return player.points}, // Get the current amount of baseResource
     type: "static", // normal: cost to gain currency depends on amount gained. static: cost depends on how much you already have
     exponent: 1.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        if (hasUpgrade('C', 12))mult = mult.div(player.C.points.add(1))
+        if (hasUpgrade('C', 13))mult = mult.div(10)
         return mult
     },
 
