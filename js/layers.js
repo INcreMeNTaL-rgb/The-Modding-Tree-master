@@ -67,7 +67,7 @@ addLayer("H", {upgrades: {11: {
     name: "Hydrogen", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "H", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
-    branches: ["C"],
+    branches: ["C", "O"],
     startData() { return {
         unlocked: true,
 		points: new Decimal(0),
@@ -130,6 +130,12 @@ addLayer("C", {milestones: {
         effectDescription: "Multiply Atom gain By Carbon Amount x 3 and Autobuy Hydrogen Upgrades.",
         done() { return player.C.points.gte(4) },
         unlocked() { return hasMilestone('C', 1) },
+        effect() {
+        return player.C.points.add(1).times(3) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
     },
     3: {
         requirementDescription: "5 Carbon",
@@ -209,9 +215,20 @@ upgrades: {11: {
 
 })
 
-addLayer("O", {
-name: "Carbon", // This is optional, only used in a few places, If absent it just uses the layer id.
-    symbol: "C", // This appears on the layer's node. Default is the id with the first letter capitalized
+addLayer("O", {upgrades: {11: {
+    title: "Molecular Oxygen",
+    description: "Multiply Oxygen by 5 and Atom gain by Oxygen",
+    cost: new Decimal(1),
+    effect() {
+    return player.O.points.add(1).log(5).add(1) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
+    },
+},
+name: "Oxygen", // This is optional, only used in a few places, If absent it just uses the layer id.
+    symbol: "O", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
     startData() { return {
         unlocked: false,
@@ -237,6 +254,6 @@ name: "Carbon", // This is optional, only used in a few places, If absent it jus
         {key: "o", description: "O: Reset for Oxygen", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown() {
-        return hasMilestone('C', 14) || player[this.layer].points.gt(0)
+        return hasUpgrade('C', 14) || player[this.layer].points.gt(0)
     },
 })

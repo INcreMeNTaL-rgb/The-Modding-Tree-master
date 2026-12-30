@@ -55,7 +55,7 @@ function getPointGen() {
 	if (hasUpgrade('C', 11))gain = gain.times(player.H.points.add(1).log(5).add(1))
 	if (hasUpgrade('C', 12))gain = gain.times(10)
 	if (hasUpgrade('C', 13))gain = gain.times(10)
-	return gain
+	if (hasUpgrade('O', 11))gain = gain.times(player.O.points.add(1).log(5).add(1))
 }
 
 // You can add non-layer related variables that should to into "player" and be saved here, along with default values
