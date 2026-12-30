@@ -81,11 +81,12 @@ addLayer("H", {upgrades: {11: {
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
-        if (hasUpgrade('H', 11))mult = mult.times(1.5)
+        if (hasUpgrade('H', 13))mult = mult.times(1.5)
         if (hasUpgrade('H', 21))mult = mult.times(2)
-        if (hasUpgrade('H', 23))mult = mult.times(player.points.add(1).log(10).add(1).pow(0.3))
+        if (hasUpgrade('H', 23))mult = mult.times(player.points.add(1).log10().add(1).pow(0.3))
         if (hasUpgrade('C', 13))mult = mult.times(10)
-        if (hasUpgrade('C', 14))mult = mult.times(player.points.add(1).log(10).add(1).pow(0.5))
+        if (hasUpgrade('C', 14))mult = mult.times(player.points.add(1).log10().add(1).pow(0.5))
+        if (hasUpgrade('O', 12))mult = mult.times(3)
         return mult
     },
 
@@ -177,7 +178,7 @@ upgrades: {11: {
     14: {
     title: "Carboxygen",
     description: "Unlock Oxygen and Multiply Hydrogen Gain by Atoms",
-    cost: new Decimal(10),
+    cost: new Decimal(9),
     unlocked() { return hasUpgrade('C', 13) && hasMilestone('C', 3) },
     },
 },
@@ -199,6 +200,7 @@ upgrades: {11: {
         mult = new Decimal(1)
         if (hasUpgrade('C', 12))mult = mult.div(player.C.points.add(1))
         if (hasUpgrade('C', 13))mult = mult.div(10)
+        if (hasUpgrade('O', 12))mult = mult.div(3)
         return mult
     },
 
@@ -220,11 +222,16 @@ addLayer("O", {upgrades: {11: {
     description: "Multiply Oxygen by 5 and Atom gain by Oxygen",
     cost: new Decimal(1),
     effect() {
-    return player.O.points.add(1).log(5).add(1) // Calculates the bonus
+    return player.O.points.pow(0.2).add(1) // Calculates the bonus
     },
     effectDisplay() {
         return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
     },
+    },
+    12: {
+    title: "Ozone",
+    description: "Multiply Everything by 3",
+    cost: new Decimal(10),
     },
 },
 name: "Oxygen", // This is optional, only used in a few places, If absent it just uses the layer id.
@@ -243,6 +250,8 @@ name: "Oxygen", // This is optional, only used in a few places, If absent it jus
     exponent: 0.5, // Prestige currency exponent
     gainMult() { // Calculate the multiplier for main currency from bonuses
         mult = new Decimal(1)
+        if (hasUpgrade('O', 11))mult = mult.times(5)
+        if (hasUpgrade('O', 12))mult = mult.times(3)
         return mult
     },
     
