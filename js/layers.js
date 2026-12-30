@@ -85,23 +85,23 @@ addLayer("H", {upgrades: {11: {
         if (hasUpgrade('H', 21))mult = mult.times(2)
         if (hasUpgrade('H', 23))mult = mult.times(player.points.add(1).log(10).add(1).pow(0.3))
         if (hasUpgrade('C', 13))mult = mult.times(10)
+        if (hasUpgrade('C', 14))mult = mult.times(player.points.add(1).log(10).add(1).pow(0.5))
         return mult
+    },
+
+    automate() {
+        if (hasMilestone("C", 2)) {
+            let ids = [11, 12, 13, 14, 21, 22, 23, 24]
+            for (let id of ids) {
+                buyUpgrade("H", id)
+            }
+        }
     },
 
     passiveGeneration() {
         if (hasMilestone('C', 0)) return 1
         return 0
     },
-
-        doReset(resettingLayer) {
-        if (layers[resettingLayer].row <= this.row) return
-
-        let keep = []
-        if (hasMilestone("C", 2)) keep.push("upgrades") // Keeps all H upgrades once C milestone 2 is earned
-
-        layerDataReset("H", keep)
-    },
-
 
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
@@ -127,7 +127,7 @@ addLayer("C", {milestones: {
     },
     2: {
         requirementDescription: "4 Carbon",
-        effectDescription: "Multiply Atom gain By Carbon Amount x 3 and Keep Hydrogen Upgrades.",
+        effectDescription: "Multiply Atom gain By Carbon Amount x 3 and Autobuy Hydrogen Upgrades.",
         done() { return player.C.points.gte(4) },
         unlocked() { return hasMilestone('C', 1) },
     },
@@ -162,11 +162,18 @@ upgrades: {11: {
         return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
     },
     },
-    12: {
+    13: {
     title: "Methane",
     description: "Reduce Carbon Cost By 10 and Multiply Hydrogen and Atom gain by 10",
-    cost: new Decimal(6),
+    cost: new Decimal(7),
     unlocked() { return hasUpgrade('C', 12) && hasMilestone('C', 3) },
+    },
+    14: {
+    title: "Carboxygen",
+    description: "Unlock Oxygen and Multiply Hydrogen Gain by Atoms",
+    cost: new Decimal(10),
+    unlocked() { return hasUpgrade('C', 13) && hasMilestone('C', 3) },
+    },
 },
     name: "Carbon", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "C", // This appears on the layer's node. Default is the id with the first letter capitalized
