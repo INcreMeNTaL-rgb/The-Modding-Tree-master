@@ -87,6 +87,9 @@ addLayer("H", {upgrades: {11: {
         if (hasUpgrade('C', 13))mult = mult.times(10)
         if (hasUpgrade('C', 14))mult = mult.times(player.points.add(1).log10().add(1).pow(0.5))
         if (hasUpgrade('O', 12))mult = mult.times(3)
+        if (inChallenge("W", 12)) {
+        mult = mult.pow(0.5); // square-root nerf
+    }
         return mult
     },
 
@@ -97,16 +100,35 @@ addLayer("H", {upgrades: {11: {
                 buyUpgrade("H", id)
             }
         }
+        if (hasMilestone("W", 0)) {
+            let ids = [11, 12, 13, 14, 21, 22, 23, 24]
+            for (let id of ids) {
+                buyUpgrade("H", id)
+            }
+        }
+    },
+
+    doReset(resettingLayer) {
+        if (layers[resettingLayer].row <= this.row) return
+
+        let keep = []
+        if (hasMilestone("W", 0)) keep.push("upgrades") // Only keeps when you have H2O milestone 0
+
+        layerDataReset("H", keep)
     },
 
     passiveGeneration() {
         if (hasMilestone('C', 0)) return 1
+        if (hasMilestone('W', 0)) return 1
         return 0
     },
 
-    gainExp() { // Calculate the exponent on main currency from bonuses
-        return new Decimal(1)
+        gainExp() { // Calculate the exponent on main currency from bonuses
+        let exp = new Decimal(1)
+        if (hasMilestone('W', 1)) exp = exp.times(1.1)
+        return exp
     },
+
     row: 0, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
         {key: "h", description: "H: Reset for Hydrogen", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
@@ -180,11 +202,18 @@ upgrades: {11: {
     description: "Unlock Oxygen and Multiply Hydrogen Gain by Atoms",
     cost: new Decimal(9),
     unlocked() { return hasUpgrade('C', 13) && hasMilestone('C', 3) },
+    effect() {
+        return player.points.add(1).log10().add(1).pow(0.5) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
     },
 },
     name: "Carbon", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "C", // This appears on the layer's node. Default is the id with the first letter capitalized
-    position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    position: -5, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    branches: ["CD"],
     startData() { return {
         unlocked: false,
 		points: new Decimal(0),
@@ -202,18 +231,34 @@ upgrades: {11: {
         if (hasUpgrade('C', 13))mult = mult.div(10)
         if (hasUpgrade('O', 12))mult = mult.div(3)
         if (hasUpgrade('O', 22))mult = mult.div(player.O.points.log10().add(1))
+        if (hasUpgrade('CD', 11))mult = mult.div(player.CD.points)
         return mult
+    },
+
+    automate() {
+        if (hasMilestone("W", 0)) {
+            let ids = [11, 12, 13, 14]
+            for (let id of ids) {
+                buyUpgrade("C", id)
+            }
+        }
     },
 
     gainExp() { // Calculate the exponent on main currency from bonuses
         return new Decimal(1)
+    },
+        autoPrestige() {
+        return hasMilestone('W', 0) // Automatically resets for Carbon whenever affordable
+    },
+        canBuyMax() {
+        return hasMilestone('W', 0) // Allows buying max Carbon at once
     },
     row: 1, // Row the layer is in on the tree (0 is the first row)
     hotkeys: [
         {key: "c", description: "C: Reset for Carbon", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown() {
-        return hasUpgrade('H', 24) || player[this.layer].points.gt(0)
+        return hasUpgrade('H', 24) || player[this.layer].points.gt(0) || player.W.points.gt(0)
     },
 
 })
@@ -271,10 +316,17 @@ addLayer("O", {upgrades: {11: {
         return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
     },
     },
+    23: {
+    title: "H2O!",
+    description: "Unlock Water and Multiply Oxygen by 5",
+    cost: new Decimal(10000),
+    unlocked() { return hasUpgrade('O', 11) },
+    },
 },
 name: "Oxygen", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "O", // This appears on the layer's node. Default is the id with the first letter capitalized
-    position: 0, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    position: 5, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
+    branches: ["W", "CD"],
     startData() { return {
         unlocked: false,
 		points: new Decimal(0),
@@ -291,7 +343,25 @@ name: "Oxygen", // This is optional, only used in a few places, If absent it jus
         if (hasUpgrade('O', 11))mult = mult.times(5)
         if (hasUpgrade('O', 12))mult = mult.times(3)
         if (hasUpgrade('O', 13))mult = mult.times(player.C.points.add(1))
+        if (hasUpgrade('O', 23))mult = mult.times(5)
+        if (inChallenge("W", 12)) {
+        mult = mult.pow(0.5); // square-root nerf
+    }
         return mult
+    },
+
+    automate() {
+        if (hasMilestone("W", 0)) {
+            let ids = [11, 12, 13, 21, 22, 23]
+            for (let id of ids) {
+                buyUpgrade("O", id)
+            }
+        }
+    },
+
+    passiveGeneration() {
+        if (hasMilestone('W', 0)) return 1
+        return 0
     },
     
     gainExp() { // Calculate the exponent on main currency from bonuses
@@ -302,6 +372,112 @@ name: "Oxygen", // This is optional, only used in a few places, If absent it jus
         {key: "o", description: "O: Reset for Oxygen", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown() {
-        return hasUpgrade('C', 14) || player[this.layer].points.gt(0)
+        return hasUpgrade('C', 14) || player[this.layer].points.gt(0) || player.W.points.gt(0)
     },
+})
+
+addLayer("W", {milestones: {
+    0: {
+        requirementDescription: "1 Water Droplet",
+        effectDescription: "Gain 100% of Oxygen Reset Gain per Second and Multiply Atom gain By 100 plus Autobuy Everything Before Row 3.",
+        done() { return player.W.points.gte(1) },
+    },
+    1: {
+        requirementDescription: "2 Water Droplets",
+        effectDescription: "Unlock Some Water Challenges and ^1.1 Hydrogen.",
+        done() { return player.W.points.gte(2) },
+        unlocked() { return hasMilestone('W', 0) },
+    },
+},
+challenges: {
+    11: {
+        name: "Down the Drain",
+        challengeDescription: "Your Atom gain is Square Rooted.",
+        goalDescription: "Reach 1e8 Atoms.",
+        canComplete() { return player.points.gte(1e8) },
+        rewardDescription: "Atom Gain is Boosted by 1,000.",
+        rewardEffect() { return 1000 },
+        unlocked() { return hasMilestone('W', 1) },
+    },
+    12: {
+        name: "Flooding",
+        challengeDescription: "Every Dynamic Currency's Gain is Square Rooted (Excluding Row 3 and Above).",
+        goalDescription: "Reach 1e17 Atoms.",
+        canComplete() { return player.points.gte(1e17) },
+        rewardDescription: "Atom Gain is Boosted by 1,000,000 and Unlock Carbon Dioxide.",
+        rewardEffect() { return 1000000 },
+        unlocked() { return hasMilestone('W', 1) && hasChallenge('W', 11) && hasUpgrade('CD', 12) },
+    },
+    13: {
+        name: "World Submerging",
+        challengeDescription: "0.2 Atoms.",
+        goalDescription: "Reach 2 Carbon.",
+        canComplete() { return player.C.points.gte(2) },
+        rewardDescription: "Atom Gain is Boosted by 1,000,000 again.",
+        rewardEffect() { return 1000000 },
+        unlocked() { return hasMilestone('W', 1) && hasChallenge('W', 11) },
+    },
+},
+    name: "Water Droplets",
+    symbol: "W",
+    row: 2,
+    position: 0,
+    color: "#38b6ff",
+
+    resource: "Water Droplets",
+    baseResource: "Hydrogen", // Text shown on the prestige button
+    baseAmount() {return player.H.points},
+    requires: new Decimal(1e9), // Needs Hydrogen × Oxygen >= 1,000 (e.g., 50 H and 20 O)
+    type: "normal",
+    exponent: 0.5,
+    startData() { return {
+        unlocked: false,
+        points: new Decimal(0),
+    }},
+    gainMult() { return new Decimal(1) 
+    },
+    gainExp() { return new Decimal(1)  
+    },
+    layerShown() { return hasUpgrade('O', 23) || player[this.layer].points.gt(0) },
+})
+
+addLayer("CD", {upgrades: {11: {
+    title: "Dusty Fumes",
+    description: "Multiply Atoms and Carbon by CO2",
+    cost: new Decimal(1),
+    effect() {
+    return player.CD.points.pow(0.7) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
+    },
+    11: {
+    title: "Absorption Into Water",
+    description: "Multiply Atoms by 1e6 and Unlock A New Water Challenge",
+    cost: new Decimal(2),
+    },
+},
+name: "Carbon Dioxide",
+    symbol: "CD",
+    row: 2,
+    position: 0,
+    color: "#6d6052",
+
+    resource: "Carbon Dioxide",
+    baseResource: "Carbon", // Text shown on the prestige button
+    baseAmount() {return player.C.points},
+    requires: new Decimal(17), // Needs Hydrogen × Oxygen >= 1,000 (e.g., 50 H and 20 O)
+    type: "normal",
+    exponent: 8,
+    startData() { return {
+        unlocked: false,
+        points: new Decimal(0),
+    }},
+    gainMult() { 
+    return new Decimal(1) 
+    },
+    gainExp() { return new Decimal(1)  
+    },
+    layerShown() { return hasUpgrade('O', 23) || player[this.layer].points.gt(0) },
 })

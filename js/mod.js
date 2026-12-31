@@ -58,6 +58,24 @@ function getPointGen() {
 	if (hasUpgrade('O', 11))gain = gain.times(player.O.points.pow(0.2).add(1))
 	if (hasUpgrade('O', 12))gain = gain.times(3)
 	if (hasUpgrade('O', 21))gain = gain.times(player.O.points.log10().add(1))
+	if (hasMilestone('W', 0))gain = gain.times(100)
+	if (hasChallenge("W", 11)) {
+        gain = gain.mul(challengeEffect("W", 11));
+    }
+	if (inChallenge("W", 11)) {
+        gain = gain.pow(0.5); // square-root nerf
+    }
+	if (hasChallenge("W", 12)) {
+        gain = gain.mul(challengeEffect("W", 12));
+    }
+	if (hasUpgrade('CD', 11))gain = gain.times(player.CD.points.pow(0.7))
+	if (hasUpgrade('CD', 21))gain = gain.times(1e6)
+	if (hasChallenge("W", 13)) {
+        gain = gain.mul(challengeEffect("W", 13));
+    }
+	if (inChallenge("W", 13)) {
+        gain = gain.pow(0.2); // square-root nerf
+    }
 	return gain
 }
 
