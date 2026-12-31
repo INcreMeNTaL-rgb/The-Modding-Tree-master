@@ -89,7 +89,8 @@ addLayer("H", {upgrades: {11: {
         if (hasUpgrade('O', 12))mult = mult.times(3)
         if (inChallenge("W", 12)) {
         mult = mult.pow(0.5); // square-root nerf
-    }
+        }
+        if (hasMilestone('W', 2))mult = mult.times(player.W.points.log10())
         return mult
     },
 
@@ -388,6 +389,12 @@ addLayer("W", {milestones: {
         done() { return player.W.points.gte(2) },
         unlocked() { return hasMilestone('W', 0) },
     },
+    2: {
+        requirementDescription: "5e6 Water Droplets",
+        effectDescription: "Boost Hydrogen Based on Water Droplets.",
+        done() { return player.W.points.gte(5e6) },
+        unlocked() { return hasMilestone('W', 1) },
+    },
 },
 challenges: {
     11: {
@@ -411,8 +418,8 @@ challenges: {
     13: {
         name: "World Submerging",
         challengeDescription: "0.2 Atoms.",
-        goalDescription: "Reach 2 Carbon.",
-        canComplete() { return player.C.points.gte(2) },
+        goalDescription: "Reach 6 Carbon.",
+        canComplete() { return player.C.points.gte(6) },
         rewardDescription: "Atom Gain is Boosted by 1,000,000 again.",
         rewardEffect() { return 1000000 },
         unlocked() { return hasMilestone('W', 1) && hasChallenge('W', 11) },
@@ -452,7 +459,7 @@ addLayer("CD", {upgrades: {11: {
         return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
     },
     },
-    11: {
+    12: {
     title: "Absorption Into Water",
     description: "Multiply Atoms by 1e6 and Unlock A New Water Challenge",
     cost: new Decimal(2),
