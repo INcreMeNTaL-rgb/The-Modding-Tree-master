@@ -78,7 +78,18 @@ function getPointGen() {
     }
 	if (hasUpgrade('G', 11))gain = gain.times(100)
 	gain = gain.mul(buyableEffect("CD", 11));
-	if (hasUpgrade('G', 12))gain = gain.times(player.G.points.pow(0.7))
+	if (hasUpgrade('G', 12))gain = gain.times(player.G.points)
+	if (hasChallenge("G", 14)) {
+        gain = gain.mul(challengeEffect("G", 14));
+    }
+	if (inChallenge("W", 14)) {
+        gain = gain.pow(0.05); // square-root nerf
+    }
+	if (hasUpgrade('G', 14))gain = gain.times(player.O.points.add(1).log10().pow(0.7).add(1))
+	if (hasUpgrade('CD', 15))gain = gain.times(1e5)
+	if (hasUpgrade('CD', 21))gain = gain.times(1e6)
+	if (hasUpgrade('CD', 22))gain = gain.times(1e7)
+	if (hasUpgrade('CD', 23))gain = gain.times(1e8)
 	return gain
 }
 

@@ -91,6 +91,7 @@ addLayer("H", {upgrades: {11: {
         mult = mult.pow(0.5); // square-root nerf
         }
         if (hasMilestone('W', 2))mult = mult.times(player.W.points.log10())
+        if (hasMilestone('W', 3))mult = mult.times(1e12)
         return mult
     },
 
@@ -350,7 +351,9 @@ name: "Oxygen", // This is optional, only used in a few places, If absent it jus
         mult = mult.pow(0.5); // square-root nerf
         }
         if (hasUpgrade('CD', 14))mult = mult.times(1000)
-        if (hasUpgrade('G', 12))mult = gain.times(player.G.points.pow(0.7))
+        if (hasUpgrade('G', 12))mult = mult.times(player.G.points)
+        if (hasMilestone('G', 0))mult = mult.times(1000000)
+        if (hasMilestone('G', 1))mult = mult.times(1000000)
         return mult
     },
 
@@ -398,6 +401,12 @@ addLayer("W", {milestones: {
         done() { return player.W.points.gte(5e6) },
         unlocked() { return hasMilestone('W', 1) },
     },
+    3: {
+        requirementDescription: "1e11 Water Droplets",
+        effectDescription: "Hydrogen times 1e12.",
+        done() { return player.W.points.gte(1e11) },
+        unlocked() { return hasMilestone('W', 2) },
+    },
 },
 challenges: {
     11: {
@@ -426,6 +435,15 @@ challenges: {
         rewardDescription: "Atom Gain is Boosted by 1,000,000 again.",
         rewardEffect() { return 1000000 },
         unlocked() { return hasMilestone('W', 1) && hasChallenge('W', 12) && hasUpgrade('CD', 12) },
+    },
+    14: {
+        name: "Ocean Formation",
+        challengeDescription: "^0.05 Atoms.",
+        goalDescription: "Reach 1 Carbon.",
+        canComplete() { return player.C.points.gte(1) },
+        rewardDescription: "Atom Gain is Boosted by 1e10.",
+        rewardEffect() { return 1e10 },
+        unlocked() { return hasMilestone('W', 1) && hasChallenge('W', 13) && hasMilestone('G', 0) },
     },
 },
     name: "Water Droplets",
@@ -479,6 +497,30 @@ addLayer("CD", {upgrades: {11: {
     description: "Unlock Glucose and Multiply Oxygen by 1,000",
     cost: new Decimal(300),
     unlocked() { return hasUpgrade('CD', 13) }
+    },
+    15: {
+    title: "3 Upgrades until Row 4",
+    description: "Multiply Atoms by 100000",
+    cost: new Decimal(2000),
+    unlocked() { return hasUpgrade('CD', 14) && hasUpgrade('G', 14) }
+    },
+    21: {
+    title: "More... More!",
+    description: "Multiply Atoms by 1000000",
+    cost: new Decimal(3000),
+    unlocked() { return hasUpgrade('CD', 15) && hasUpgrade('G', 14) }
+    },
+    22: {
+    title: "Almost There...",
+    description: "Multiply Atoms by 10000000",
+    cost: new Decimal(4000),
+    unlocked() { return hasUpgrade('CD', 21) && hasUpgrade('G', 14) }
+    },
+    23: {
+    title: "Yes!!!!!",
+    description: "Multiply Atoms by 10000000 and Unlock Deoxyribose",
+    cost: new Decimal(3000),
+    unlocked() { return hasUpgrade('CD', 22) && hasUpgrade('G', 14) }
     },
 },
 buyables: {
@@ -546,14 +588,40 @@ addLayer("G", {upgrades: {11: {
     12: {
     title: "Energy",
     description: "Multiply Oxygen and Atoms by Glucose",
-    cost: new Decimal(1),
+    cost: new Decimal(6),
     unlocked() { return hasUpgrade('G', 11) },
     effect() {
-    return player.CD.points.pow(0.7) // Calculates the bonus
+    return player.G.points // Calculates the bonus
     },
     effectDisplay() {
         return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
     },
+    },
+    13: {
+    title: "More Sugar Crystals",
+    description: "Glucose is 1e6 cheaper and Unlock Some Milestones here and Challenges in Water",
+    cost: new Decimal(8),
+    unlocked() { return hasUpgrade('G', 12) },
+    },
+    14: {
+    title: "The Last of Sugar! For now...",
+    description: "Multiply Atoms by Oxygen and Unlock more CD upgrades.",
+    cost: new Decimal(15),
+    unlocked() { return hasUpgrade('G', 13) },
+    },
+},
+milestones: {
+0: {
+        requirementDescription: "9 Glucose",
+        effectDescription: "Multiply Oxygen by 1e6.",
+        done() { return player.G.points.gte(9) },
+        unlocked() { return hasUpgrade('G', 13) },
+    },
+    1: {
+        requirementDescription: "12 Glucose",
+        effectDescription: "Multiply Oxygen by 1e6 again.",
+        done() { return player.G.points.gte(12) },
+        unlocked() { return hasUpgrade('G', 13) && hasMilestone('G', 0) },
     },
 },
 name: "Glucose",
@@ -573,9 +641,36 @@ name: "Glucose",
         points: new Decimal(0),
     }},
     gainMult() { 
+    if (hasUpgrade('G', 13))mult = mult.div(1000000)
     return new Decimal(1) 
     },
     gainExp() { return new Decimal(1)  
     },
     layerShown() { return hasUpgrade('CD', 14) || player[this.layer].points.gt(0) },
+})
+
+addLayer("D", {
+name: "Deoxyribose",
+    symbol: "D",
+    row: 3,
+    position: 0,
+    branches: ["G", "W", "CD"],
+    color: "#aef0ac",
+
+    resource: "Deoxyribose",
+    baseResource: "Carbon", // Text shown on the prestige button
+    baseAmount() {return player.C.points},
+    requires: new Decimal(52), // Needs Hydrogen × Oxygen >= 1,000 (e.g., 50 H and 20 O)
+    type: "normal",
+    exponent: 15,
+    startData() { return {
+        unlocked: false,
+        points: new Decimal(0),
+    }},
+    gainMult() { 
+    return new Decimal(1) 
+    },
+    gainExp() { return new Decimal(1)  
+    },
+    layerShown() { return hasChallenge('W', 12) || player[this.layer].points.gt(0) },
 })
