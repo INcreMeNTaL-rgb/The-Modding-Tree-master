@@ -76,6 +76,9 @@ function getPointGen() {
 	if (inChallenge("W", 13)) {
         gain = gain.pow(0.2); // square-root nerf
     }
+	if (hasUpgrade('G', 11))gain = gain.times(100)
+	gain = gain.mul(buyableEffect("CD", 11));
+	if (hasUpgrade('G', 12))gain = gain.times(player.G.points.pow(0.7))
 	return gain
 }
 

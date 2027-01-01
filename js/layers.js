@@ -214,13 +214,13 @@ upgrades: {11: {
     name: "Carbon", // This is optional, only used in a few places, If absent it just uses the layer id.
     symbol: "C", // This appears on the layer's node. Default is the id with the first letter capitalized
     position: -5, // Horizontal position within a row. By default it uses the layer id and sorts in alphabetical order
-    branches: ["CD"],
+    branches: ["CD", "G"],
     startData() { return {
         unlocked: false,
 		points: new Decimal(0),
     }},
     color: "#656565",
-    requires: new Decimal(1000), // Can be a function that takes requirement increases into account
+    requires: new Decimal(500), // Can be a function that takes requirement increases into account
     resource: "Carbon", // Name of prestige currency
     baseResource: "Atoms", // Name of resource prestige is based on
     baseAmount() {return player.points}, // Get the current amount of baseResource
@@ -233,6 +233,7 @@ upgrades: {11: {
         if (hasUpgrade('O', 12))mult = mult.div(3)
         if (hasUpgrade('O', 22))mult = mult.div(player.O.points.log10().add(1))
         if (hasUpgrade('CD', 11))mult = mult.div(player.CD.points)
+        if (hasUpgrade('CD', 13))mult = mult.div(1e10)
         return mult
     },
 
@@ -347,7 +348,9 @@ name: "Oxygen", // This is optional, only used in a few places, If absent it jus
         if (hasUpgrade('O', 23))mult = mult.times(5)
         if (inChallenge("W", 12)) {
         mult = mult.pow(0.5); // square-root nerf
-    }
+        }
+        if (hasUpgrade('CD', 14))mult = mult.times(1000)
+        if (hasUpgrade('G', 12))mult = gain.times(player.G.points.pow(0.7))
         return mult
     },
 
@@ -400,8 +403,8 @@ challenges: {
     11: {
         name: "Down the Drain",
         challengeDescription: "Your Atom gain is Square Rooted.",
-        goalDescription: "Reach 1e8 Atoms.",
-        canComplete() { return player.points.gte(1e8) },
+        goalDescription: "Reach 10,000 Atoms.",
+        canComplete() { return player.points.gte(10000) },
         rewardDescription: "Atom Gain is Boosted by 1,000.",
         rewardEffect() { return 1000 },
         unlocked() { return hasMilestone('W', 1) },
@@ -413,16 +416,16 @@ challenges: {
         canComplete() { return player.points.gte(1e17) },
         rewardDescription: "Atom Gain is Boosted by 1,000,000 and Unlock Carbon Dioxide.",
         rewardEffect() { return 1000000 },
-        unlocked() { return hasMilestone('W', 1) && hasChallenge('W', 11) && hasUpgrade('CD', 12) },
+        unlocked() { return hasMilestone('W', 1) && hasChallenge('W', 11) },
     },
     13: {
         name: "World Submerging",
-        challengeDescription: "0.2 Atoms.",
-        goalDescription: "Reach 6 Carbon.",
-        canComplete() { return player.C.points.gte(6) },
+        challengeDescription: "^0.2 Atoms.",
+        goalDescription: "Reach 5 Carbon.",
+        canComplete() { return player.C.points.gte(5) },
         rewardDescription: "Atom Gain is Boosted by 1,000,000 again.",
         rewardEffect() { return 1000000 },
-        unlocked() { return hasMilestone('W', 1) && hasChallenge('W', 11) },
+        unlocked() { return hasMilestone('W', 1) && hasChallenge('W', 12) && hasUpgrade('CD', 12) },
     },
 },
     name: "Water Droplets",
@@ -463,7 +466,53 @@ addLayer("CD", {upgrades: {11: {
     title: "Absorption Into Water",
     description: "Multiply Atoms by 1e6 and Unlock A New Water Challenge",
     cost: new Decimal(2),
+    unlocked() { return hasUpgrade('CD', 11) },
     },
+    13: {
+    title: "The Tree May Breathe... Maybe Not because there aren't any!",
+    description: "Reduce Carbon's Cost by 1e10",
+    cost: new Decimal(100),
+    unlocked() { return hasUpgrade('CD', 12) }
+    },
+    14: {
+    title: "But there is Sugar!",
+    description: "Unlock Glucose and Multiply Oxygen by 1,000",
+    cost: new Decimal(300),
+    unlocked() { return hasUpgrade('CD', 13) }
+    },
+},
+buyables: {
+  rows: 1,
+  cols: 1,
+  11: {
+    title: "Greenhouse Effect",
+      cost(x) {
+    let amt = x || getBuyableAmount(this.layer, this.id);
+    return new Decimal(10).mul(Decimal.pow(10, amt));
+    },
+    effect(x) {
+      let amt = x || getBuyableAmount(this.layer, this.id);
+      return Decimal.pow(50, amt);
+    },
+    display() {
+  return `Multiply point gain by 50 per level.<br>
+          Owned: ${formatWhole(getBuyableAmount(this.layer, this.id))}<br>
+          Currently: ${format(this.effect())}x<br>
+          Cost: ${format(this.cost())} Carbon Dioxide`;
+},
+    canAfford() {
+      return player[this.layer].points.gte(this.cost());
+    },
+    buy() {
+      player[this.layer].points = player[this.layer].points.sub(this.cost());
+      setBuyableAmount(
+        this.layer,
+        this.id,
+        getBuyableAmount(this.layer, this.id).add(1)
+      );
+    },
+    unlocked() { return hasUpgrade('G', 11) }
+  },
 },
 name: "Carbon Dioxide",
     symbol: "CD",
@@ -486,5 +535,47 @@ name: "Carbon Dioxide",
     },
     gainExp() { return new Decimal(1)  
     },
-    layerShown() { return hasUpgrade('O', 23) || player[this.layer].points.gt(0) },
+    layerShown() { return hasChallenge('W', 12) || player[this.layer].points.gt(0) },
+})
+
+addLayer("G", {upgrades: {11: {
+    title: "Sugar",
+    description: "Multiply Atoms by 100 and Unlock a Buyable in CD",
+    cost: new Decimal(1),
+    },
+    12: {
+    title: "Energy",
+    description: "Multiply Oxygen and Atoms by Glucose",
+    cost: new Decimal(1),
+    unlocked() { return hasUpgrade('G', 11) },
+    effect() {
+    return player.CD.points.pow(0.7) // Calculates the bonus
+    },
+    effectDisplay() {
+        return format(upgradeEffect(this.layer, this.id)) + "x" // Displays "Currently: 2.50x" on the button
+    },
+    },
+},
+name: "Glucose",
+    symbol: "G",
+    row: 2,
+    position: 0,
+    color: "#fdffea",
+
+    resource: "Glucose",
+    baseResource: "Oxygen", // Text shown on the prestige button
+    baseAmount() {return player.O.points},
+    requires: new Decimal(1e20), // Needs Hydrogen × Oxygen >= 1,000 (e.g., 50 H and 20 O)
+    type: "static",
+    exponent: 1.5,
+    startData() { return {
+        unlocked: false,
+        points: new Decimal(0),
+    }},
+    gainMult() { 
+    return new Decimal(1) 
+    },
+    gainExp() { return new Decimal(1)  
+    },
+    layerShown() { return hasUpgrade('CD', 14) || player[this.layer].points.gt(0) },
 })
